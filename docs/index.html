@@ -4,886 +4,356 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lazarus7 - service manual and recovery wizard for the HP Stream 7</title>
+<title>Lazarus7 - raise your HP Stream 7 from the dead</title>
 <meta name="description" content="Recovery and OS deployment wizard for the HP Stream 7 (TSW 7H, Windows 8.1 with Bing): back up WIMBoot Windows, restore factory 8.1, or deploy Debian. Diagnose in the browser, launch the full tool with one line.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191b1d" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/oxanium-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="logo.svg">
+<script>
+// Design switch: this page is the Classic design; the New design lives in new/.
+// The choice is kept on this device under localStorage "lazarus7.design" ("classic" or "new").
+// No choice yet means Classic.
+(function () {
+  function go() {
+    try {
+      if (localStorage.getItem('lazarus7.design') === 'new') {
+        document.documentElement.style.visibility = 'hidden';
+        location.replace('new/' + location.hash);
+      }
+    } catch (e) { /* storage blocked: stay on Classic */ }
+  }
+  go();
+  addEventListener('pageshow', function (e) { if (e.persisted) go(); });
+})();
+</script>
 <style>
-  /* Fonts: Oxanium (headings, labels) and Noto Sans (body), SIL OFL 1.1, self-hosted. See THIRD-PARTY-NOTICES.md. */
-  @font-face { font-family: "Oxanium"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/oxanium-latin-500-normal.woff2") format("woff2"); }
-  @font-face { font-family: "Oxanium"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/oxanium-latin-700-normal.woff2") format("woff2"); }
-  @font-face { font-family: "Noto Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/noto-sans-latin-400-normal.woff2") format("woff2"); }
-  @font-face { font-family: "Noto Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/noto-sans-latin-600-normal.woff2") format("woff2"); }
-
-  /* ---- tokens: manual paper by day, workbench at night ------------------ */
   :root {
-    --paper: #f5f3ec; --sheet: #ffffff; --sheet-2: #ebe8de; --tint: #dfe8ef;
-    --ink: #16181b; --ink-2: #474c54; --rule: #d3cfc3; --line: #7a776d;
-    --blue: #2b5677; --blue-ink: #ffffff; --yellow: #f5c400; --on-yellow: #16181b; --hazard: #16181b;
-    --code-bg: #eef1f3; --code-ink: #16181b; --edge: #16181b;
-    --red: #a3261a; --green: #2b6837; --amber: #7a5300;
-    --focus: #2b5677; --select: #f5c40066;
-    --shadow: 0 1px 2px rgba(22,24,27,.08), 0 6px 18px -10px rgba(22,24,27,.25);
-    --display: "Oxanium", "Segoe UI", "Arial Narrow", Arial, sans-serif;
-    --body: "Noto Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: Consolas, "Cascadia Mono", Menlo, monospace;
-    --ease: cubic-bezier(.16, 1, .3, 1);
+    --bg: #0d0f13; --panel: #161920; --panel2: #1d212a; --line: #2a2f3a;
+    --text: #e5e7eb; --muted: #9ca3af; --dim: #7d8590;
+    --ember: #7a0b0b; --red: #ef4444; --orange: #f59e0b; --gold: #fde68a; --ok: #34d399;
+    --fire: linear-gradient(90deg, var(--orange), var(--red));
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #191b1d; --sheet: #222528; --sheet-2: #2b2f33; --tint: #233240;
-      --ink: #ece8de; --ink-2: #aeb3b8; --rule: #3a3f44; --line: #858b92;
-      --blue: #8fb7d6; --blue-ink: #101418; --code-bg: #15171a; --code-ink: #f3e2a0; --edge: #0c0d0e;
-      --red: #f2917f; --green: #86c993; --amber: #f5c400;
-      --focus: #f5c400; --select: #f5c40055;
-      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 20px -10px rgba(0,0,0,.6);
-    }
-  }
-
-  /* ---- base --------------------------------------------------------------- */
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--body);
-         text-rendering: optimizeLegibility; accent-color: var(--blue); }
-  ::selection { background: var(--select); color: var(--ink); }
-  a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-  b, strong { font-weight: 600; }
-  code, kbd, pre { font-family: var(--mono); font-size: .92em; }
-  code { background: var(--code-bg); color: var(--code-ink); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
-  kbd { display: inline-block; min-width: 1.9em; text-align: center; font: 500 .8rem/1.5 var(--display); letter-spacing: .02em;
-        background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; }
-  h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.15; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
-  p { margin: 0 0 12px; }
-  svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
-  .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .skip { position: absolute; left: 12px; top: -60px; z-index: 20; background: var(--yellow); color: var(--on-yellow); padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; font: 700 14px var(--display); }
-  .skip:focus { top: 10px; }
-  .muted { color: var(--ink-2); }
-  .small { font-size: 14px; }
-  .label-t { font: 500 12px/1.3 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  a { color: var(--orange); }
+  code, pre, .mono { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 
-  /* ---- top bar: the manual's running head ------------------------------- */
-  .bar { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px solid var(--ink); }
-  .bar-in { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; margin-right: auto; min-height: 44px; }
-  .brand-mark { width: 30px; height: 30px; background: var(--yellow); color: var(--on-yellow); display: grid; place-items: center; border: 2px solid var(--hazard); }
-  .brand-mark svg { width: 18px; height: 18px; vertical-align: 0; }
-  .brand-name { font: 700 19px/1 var(--display); letter-spacing: .08em; }
-  .brand-doc { font: 500 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-left: 10px; border-left: 1px solid var(--rule); }
-  .bar a.barlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; color: var(--ink); text-decoration: none; font: 500 14px var(--display); letter-spacing: .04em; }
-  .bar a.barlink:hover { color: var(--blue); }
-  .ver { font: 700 13px var(--display); letter-spacing: .06em; padding: 3px 9px; border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; }
-  .ver { position: relative; }
-  .ver::after { content: ""; position: absolute; inset: -10px -6px; }
-  .ver:hover { background: var(--yellow); color: var(--on-yellow); border-color: var(--hazard); }
-  .toc-m { display: none; position: relative; }
-  .toc-m summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
-                   border: 1.5px solid var(--ink); font: 700 14px var(--display); letter-spacing: .06em; text-transform: uppercase; }
-  .toc-m summary::-webkit-details-marker { display: none; }
-  .toc-m[open] summary { background: var(--ink); color: var(--paper); }
-  .toc-m .toc-list { position: absolute; right: 0; top: calc(100% + 8px); width: min(320px, calc(100vw - 32px)); background: var(--sheet);
-                     border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 8px; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(13,15,19,.92); backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; gap: 18px; align-items: center; height: 54px; overflow-x: auto; }
+  nav .brand { font-weight: 800; letter-spacing: 1px; background: var(--fire); -webkit-background-clip: text;
+               background-clip: text; color: transparent; margin-right: auto; white-space: nowrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; }
+  nav a:hover { color: var(--text); }
 
-  /* ---- page grid: contents rail + main column --------------------------- */
-  .page { max-width: 1240px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 48px; }
-  .rail { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; padding: 28px 0 24px; }
-  .toc-list ol { list-style: none; margin: 0 0 14px; padding: 0; }
-  .toc-list .label-t { display: block; padding: 0 10px 6px; }
-  .toc-list a { display: grid; grid-template-columns: 28px 1fr; align-items: center; min-height: 40px; padding: 4px 10px; color: var(--ink); text-decoration: none;
-                font: 500 15px/1.25 var(--display); border-left: 3px solid transparent; transition: background-color .18s var(--ease), border-color .18s var(--ease); }
-  .toc-list a span { font-weight: 700; color: var(--ink-2); }
-  .toc-list a:hover { background: var(--sheet-2); }
-  .toc-list a span { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid transparent; font-size: 13px; }
-  .toc-list a[aria-current="true"] { background: var(--sheet); font-weight: 700; border-left-color: var(--ink); }
-  .toc-list a[aria-current="true"] span { background: var(--yellow); color: var(--on-yellow); border-color: var(--hazard); }
-  main { min-width: 0; padding-bottom: 40px; }
+  header { padding: 56px 0 28px; text-align: center;
+           background: radial-gradient(ellipse at 50% 120%, rgba(226,59,26,.18), transparent 60%); }
+  header img { width: min(640px, 100%); height: auto; }
+  header p.lead { color: var(--muted); font-size: 18px; margin: 18px auto 0; max-width: 640px; }
 
-  /* ---- cover -------------------------------------------------------------- */
-  .cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; padding: 40px 0 28px; align-items: start; }
-  .cover h1 { font-size: 3.4rem; letter-spacing: .02em; line-height: 1; }
-  .cover h1 em { font-style: normal; background: var(--yellow); color: var(--on-yellow); padding: 0 .12em; margin-left: .04em; }
-  .subtitle { font: 500 1.2rem/1.35 var(--display); margin: 12px 0 16px; }
-  .lead { color: var(--ink-2); max-width: 60ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 20px; }
-  .titleblock { width: 100%; border-collapse: collapse; border: 2px solid var(--ink); background: var(--sheet); font-size: 14px; }
-  .titleblock th, .titleblock td { border: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
-  .titleblock th { font: 500 11px/1.4 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); width: 32%; background: var(--sheet-2); }
-  .titleblock td { font-variant-numeric: tabular-nums; }
-  .titleblock a { font-weight: 600; }
+  section { padding: 34px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 6px; }
+  h2 .n { color: var(--orange); margin-right: 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
 
-  /* ---- buttons -------------------------------------------------------------- */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink);
-         background: var(--sheet); color: var(--ink); font: 700 15px/1 var(--display); letter-spacing: .03em; text-decoration: none; cursor: pointer;
-         border-radius: 2px; transition: background-color .18s var(--ease), color .18s var(--ease), transform .12s var(--ease); }
-  .btn:hover { background: var(--sheet-2); }
-  .btn:active { transform: translateY(1px); }
-  .btn.primary { background: var(--yellow); color: var(--on-yellow); border-color: var(--hazard); }
-  .btn.primary:hover { background: var(--ink); color: var(--yellow); border-color: var(--ink); }
-  .btn.quiet { border-color: var(--line); font-weight: 500; }
-  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-  .btn:disabled:hover { background: var(--sheet); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 
-  /* ---- figure: exploded view ------------------------------------------- */
-  .fig { margin: 0; background: var(--sheet); border: 2px solid var(--ink); }
-  .fig-head { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
-  .exploded { display: block; width: 100%; height: auto; padding: 4px 6px 0;
-              background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-              background-size: 24px 24px; background-position: -1px -1px; }
-  @media (prefers-color-scheme: dark) { .exploded { background-image: linear-gradient(#2c3035 1px, transparent 1px), linear-gradient(90deg, #2c3035 1px, transparent 1px); } }
-  .exploded .f-sheet { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6; }
-  .exploded .f-sheet.glass { fill-opacity: .82; }
-  .exploded .f-edge { fill: var(--edge); stroke: var(--ink); stroke-width: 1.6; }
-  .exploded .f-tint { fill: var(--tint); stroke: var(--ink); stroke-width: 1.4; }
-  .exploded .f-ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.2; }
-  .exploded .f-thin { fill: none; stroke: var(--ink-2); stroke-width: 1; }
-  .exploded .f-line { fill: none; stroke: var(--ink); stroke-width: 1.6; }
-  .exploded .f-hidden { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
-  .exploded .f-guide { stroke: var(--blue); stroke-width: 1; stroke-dasharray: 2 5; }
-  .exploded .f-leader { fill: none; stroke: var(--ink); stroke-width: 1.1; }
-  .exploded .f-dot { fill: var(--ink); }
-  .exploded .f-badge { fill: var(--yellow); stroke: var(--hazard); stroke-width: 2; }
-  .exploded text { font: 700 15px var(--display); fill: var(--on-yellow); }
-  .exploded [data-part] { transition: opacity .2s var(--ease); }
-  .exploded.focus-part .callout:not(.on) { opacity: .25; }
-  .exploded .callout.on .f-badge { fill: var(--ink); stroke: var(--yellow); }
-  .exploded .callout.on text { fill: var(--yellow); }
-  .exploded .callout.on .f-leader { stroke-width: 2.2; }
-  .exploded g.part-on .f-tint, .exploded g.part-on .f-sheet, .exploded g.part-on .f-ink { fill: var(--yellow); stroke: var(--hazard); }
-  /* The one authored moment: the tablet comes apart into its layers once, on load. */
-  @media (prefers-reduced-motion: no-preference) {
-    .exploded .layer { animation: explode .9s var(--ease) .15s backwards; }
-    .exploded .layer[data-layer="1"] { --d: 276px; } .exploded .layer[data-layer="2"] { --d: 184px; } .exploded .layer[data-layer="3"] { --d: 92px; } .exploded .layer[data-layer="4"] { --d: 0px; }
-    .exploded .callouts, .exploded .guides { animation: fade .3s ease-out .85s backwards; }
-  }
-  @keyframes explode { from { transform: translateY(var(--d)); } }
-  @keyframes fade { from { opacity: 0; } }
-  .fig-key { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; border-top: 1px solid var(--rule); }
-  .fig-key a { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 7px 8px; color: var(--ink); text-decoration: none; min-height: 44px; border-radius: 2px; }
-  .fig-key a:hover, .fig-key a:focus-visible, .fig-key a.on { background: var(--sheet-2); }
-  .fig-key .n { width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); border: 2px solid var(--hazard);
-                display: grid; place-items: center; font: 700 12px var(--display); }
-  .fig-key b { display: block; font: 700 14px/1.3 var(--display); }
-  .fig-key small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .cmd { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+         background: #0a0c10; margin: 10px 0; }
+  .cmd code { flex: 1; padding: 12px 14px; color: var(--gold); overflow-x: auto; white-space: nowrap; font-size: 14px; }
+  .cmd button { border: 0; border-left: 1px solid var(--line); background: var(--panel2); color: var(--text);
+                padding: 0 16px; cursor: pointer; font: inherit; font-size: 14px; }
+  .cmd button:hover { background: var(--line); }
+  .note { color: var(--dim); font-size: 14px; }
 
-  /* ---- safety labels ------------------------------------------------------ */
-  .label { margin: 18px 0; background: var(--sheet); border: 2px solid var(--hazard); }
-  .label-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--yellow); color: var(--on-yellow);
-                font: 700 14px/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; border-bottom: 2px solid var(--hazard); }
-  .label-head svg.i { width: 22px; height: 22px; stroke-width: 2; }
-  .label-body { padding: 12px 14px; }
-  .label-body p:last-child { margin-bottom: 0; }
-  .label.hazard { padding: 8px; border: 0; background: repeating-linear-gradient(-45deg, var(--yellow) 0 14px, var(--hazard) 14px 28px); }
-  .label.hazard .label-head { border: 2px solid var(--hazard); border-bottom: 0; }
-  .label.hazard .label-body { background: var(--sheet); border: 2px solid var(--hazard); }
-  .label.big { margin: 0 0 20px; }
-  .label.big .label-body { font-size: 16px; }
+  .btn { display: inline-block; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+         border-radius: 10px; padding: 10px 16px; cursor: pointer; font: inherit; text-decoration: none; }
+  .btn:hover { border-color: var(--orange); }
+  .btn.primary { background: var(--fire); border: 0; color: #1a0b03; font-weight: 700; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* ---- sections ----------------------------------------------------------- */
-  section { padding: 44px 0 8px; }
-  .sec-h { display: flex; align-items: center; gap: 14px; border-top: 3px solid var(--ink); padding-top: 14px; margin-bottom: 8px; }
-  .sec-h h2 { font-size: 1.85rem; }
-  .sec-no { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 700 18px var(--display); }
-  .sub { color: var(--ink-2); max-width: 68ch; margin: 0 0 22px; }
-  h3.sub-h { font-size: 1.25rem; margin: 34px 0 6px; }
+  .steps { display: flex; gap: 8px; margin-bottom: 16px; }
+  .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps span.on { background: var(--fire); }
+  .choices { display: grid; gap: 10px; }
+  .choice { text-align: left; width: 100%; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+            border-radius: 10px; padding: 12px 14px; cursor: pointer; font: inherit; }
+  .choice:hover, .choice:focus-visible { border-color: var(--orange); outline: none; }
+  .choice small { display: block; color: var(--muted); }
+  .rec h3 { margin: 0 0 10px; color: var(--gold); }
+  .rec ol { margin: 0 0 14px; padding-left: 22px; }
+  .rec li { margin: 4px 0; }
+  .pill { display: inline-block; font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line);
+          color: var(--muted); margin-bottom: 12px; }
+  .tool { background: #0a0c10; border-left: 3px solid var(--orange); padding: 10px 12px; border-radius: 6px;
+          color: var(--muted); font-size: 15px; }
 
-  /* ---- procedures ---------------------------------------------------------- */
-  .proc { background: var(--sheet); border: 2px solid var(--ink); margin: 0 0 18px; }
-  .proc-head { padding: 12px 16px 12px; border-bottom: 1px solid var(--rule); }
-  .proc-head .code { font: 700 12px var(--display); letter-spacing: .12em; color: var(--ink-2); text-transform: uppercase; }
-  .proc-head h3 { font-size: 1.3rem; margin-top: 2px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; }
-  .meta div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .meta dt { font: 500 11px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-  .meta dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-variant-numeric: tabular-nums; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border: 1px solid var(--line); border-radius: 2px;
-          font: 500 13px/1.6 var(--display); letter-spacing: .02em; background: var(--paper); color: var(--ink); }
-  .chip svg.i { width: 16px; height: 16px; vertical-align: 0; }
-  .chip.time { border-color: var(--blue); color: var(--blue); }
-  .steps { list-style: none; counter-reset: s; margin: 0; padding: 8px 16px 14px; }
-  .steps > li { counter-increment: s; position: relative; padding: 9px 0 9px 46px; border-bottom: 1px dashed var(--rule); }
-  .steps > li:last-child { border-bottom: 0; }
-  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 30px; height: 30px; display: grid; place-items: center;
-                        border: 2px solid var(--ink); font: 700 15px var(--display); background: var(--paper); }
-  .steps .label { margin: 10px 0 2px; }
-  .proc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--rule); background: var(--sheet-2); }
-  .proc-foot .grow { flex: 1 1 auto; }
-  .nexttool { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-top: 1px solid var(--rule); font-size: 15px; }
-  .nexttool b { font-family: var(--display); }
-  .procs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
-  .procs .proc { margin: 0; }
-  .keytable { width: 100%; border-collapse: collapse; margin: 8px 0 2px; font-size: 15px; }
-  .keytable td { border-top: 1px solid var(--rule); padding: 6px 0; vertical-align: top; }
-  .keytable td:first-child { width: 60px; }
+  .usbres { margin-top: 14px; }
+  .usbres .hit { border-left: 3px solid var(--ok); }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+        padding: 1px 6px; font-size: 13px; font-family: inherit; }
+  dl { margin: 0; } dt { font-weight: 700; margin-top: 10px; } dd { margin: 2px 0 0; color: var(--muted); }
 
-  /* ---- command lines ------------------------------------------------------ */
-  .cmd { display: flex; align-items: stretch; border: 2px solid var(--ink); background: var(--code-bg); margin: 10px 0 4px; }
-  .cmd code { flex: 1; padding: 11px 14px; background: none; overflow-x: auto; white-space: nowrap; font-size: 14px; line-height: 1.6; border-radius: 0; }
-  .cmd .btn { border: 0; border-left: 2px solid var(--ink); border-radius: 0; min-width: 104px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .y { color: var(--ok); } .m { color: var(--orange); } .x { color: var(--red); }
 
-  /* ---- checklist ------------------------------------------------------------ */
-  .check { background: var(--sheet); border: 2px solid var(--ink); }
-  .check-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
-  .check-head h3 { font-size: 1.15rem; margin-right: auto; }
-  .tally { font: 700 15px var(--display); font-variant-numeric: tabular-nums; }
-  .ticks { display: flex; gap: 3px; }
-  .ticks i { width: 16px; height: 8px; border: 1.5px solid var(--ink); transition: background-color .2s var(--ease); }
-  .ticks i.on { background: var(--yellow); }
-  .check ul { list-style: none; margin: 0; padding: 4px 8px; }
-  .check li + li { border-top: 1px dashed var(--rule); }
-  .check label { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 10px 8px; cursor: pointer; min-height: 44px; }
-  .check input { appearance: none; -webkit-appearance: none; margin: 1px 0 0; width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--paper);
-                 display: grid; place-items: center; cursor: pointer; transition: background-color .15s var(--ease); }
-  .check input::after { content: ""; width: 12px; height: 7px; border: solid var(--on-yellow); border-width: 0 0 3px 3px; transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform .18s var(--ease); }
-  .check input:checked { background: var(--yellow); border-color: var(--hazard); }
-  .check input:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
-  .check small { display: block; color: var(--ink-2); font-size: 14px; }
-  .check-foot { padding: 10px 16px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--sheet-2); }
-  .check-foot p { margin: 0; flex: 1 1 260px; }
+  .ver { font-size: 12px; color: var(--gold); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px;
+         text-decoration: none; white-space: nowrap; }
+  .relinfo { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .chip { font-size: 13px; color: var(--muted); background: var(--panel); border: 1px solid var(--line);
+          border-radius: 99px; padding: 4px 12px; text-decoration: none; }
+  .chip b { color: var(--text); font-weight: 600; }
+  a.chip:hover { border-color: var(--orange); }
 
-  /* ---- tables ---------------------------------------------------------------- */
-  .tbl-wrap { border: 2px solid var(--ink); background: var(--sheet); overflow-x: auto; }
-  table.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
-  .tbl caption { text-align: left; padding: 10px 14px; font: 700 13px var(--display); letter-spacing: .1em; text-transform: uppercase; border-bottom: 2px solid var(--ink); }
-  .tbl th, .tbl td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .tbl thead th { font: 500 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); background: var(--sheet-2); }
-  .tbl tbody tr:last-child > * { border-bottom: 0; }
-  .tbl td.no { font: 700 14px var(--display); color: var(--ink-2); width: 44px; font-variant-numeric: tabular-nums; }
-  .tag { display: inline-flex; align-items: center; gap: 5px; font: 700 13px/1.3 var(--display); letter-spacing: .02em; white-space: nowrap; }
-  .tag svg.i { width: 16px; height: 16px; stroke-width: 2.2; vertical-align: 0; }
-  .tag.yes { color: var(--green); } .tag.maybe { color: var(--amber); } .tag.no { color: var(--red); }
-  .tag.req { color: var(--ink); } .tag.opt { color: var(--ink-2); }
-
-  /* ---- parts bins (downloads) ---------------------------------------------- */
-  .bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
-  .bin { position: relative; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; padding: 16px 12px 12px; min-height: 150px;
-         background: var(--sheet-2); border: 2px solid var(--ink); border-top-width: 10px; }
-  .bin::before { content: ""; position: absolute; left: 10%; right: 10%; top: -2px; height: 8px; background: var(--paper); border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 10px 10px; }
-  .bin-card { background: var(--sheet); border: 1.5px solid var(--ink); padding: 8px 10px; flex: 1; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-  .bin-code { display: block; font: 700 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-  .bin-name { display: block; font: 700 16px/1.25 var(--display); margin: 2px 0 4px; overflow-wrap: anywhere; }
-  .bin-desc { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-  .bin-act { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 700 13px var(--display); letter-spacing: .04em; color: var(--blue); }
-  .bin:hover .bin-card, .bin:focus-visible .bin-card { transform: translateY(-3px); box-shadow: var(--shadow); }
-  .bin:hover .bin-act { text-decoration: underline; text-underline-offset: 3px; }
-
-  /* ---- diagnose wizard ----------------------------------------------------- */
-  .wiz { background: var(--sheet); border: 2px solid var(--ink); }
-  .wiz:focus { outline: none; }
-  .wiz-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--sheet-2); }
-  .wiz-head .label-t { margin-right: auto; color: var(--ink); }
-  .segs { display: flex; gap: 4px; }
-  .segs i { width: 34px; height: 8px; border: 1.5px solid var(--ink); }
-  .segs i.on { background: var(--yellow); }
-  .wiz-body { padding: 16px; }
-  .wiz-body h3 { font-size: 1.3rem; margin-bottom: 12px; }
-  .wiz-body h3:focus { outline: none; }
-  .choices { display: grid; gap: 8px; }
-  .choice { display: grid; grid-template-columns: 1fr 22px; align-items: center; gap: 12px; text-align: left; width: 100%; min-height: 52px; padding: 10px 14px;
-            border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 500 16px/1.35 var(--body); cursor: pointer; border-radius: 2px;
-            transition: border-color .15s var(--ease), background-color .15s var(--ease); }
-  .choice small { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
-  .choice svg.i { color: var(--ink-2); transition: transform .18s var(--ease); }
-  .choice:hover { border-color: var(--ink); background: var(--sheet); }
-  .choice:hover svg.i { transform: translateX(3px); color: var(--ink); }
-  .wiz-nav { margin-top: 14px; }
-  .wiz .proc { border: 0; margin: 0; }
-  .wiz .label { margin: 0; }
-  .wiz .platform { display: inline-flex; margin-bottom: 4px; }
-  .report { padding: 10px 16px 14px; margin: 0; font-size: 14px; color: var(--ink-2); }
-  .status { min-height: 1.4em; font-size: 14px; color: var(--ink-2); }
-
-  /* ---- Android: scan, combos ------------------------------------------------ */
-  .panel { background: var(--sheet); border: 2px solid var(--ink); padding: 16px; }
-  .result { margin-top: 14px; padding: 12px 14px; border: 1.5px solid var(--line); background: var(--paper); font-size: 15px; }
-  .result.hit { border: 2px solid var(--green); }
-  .result div + div { margin-top: 4px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .tabs button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 500 15px var(--display); cursor: pointer; border-radius: 2px; }
-  .tabs button:hover { border-color: var(--ink); }
-  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
-  .combo { border-top: 1px dashed var(--rule); padding: 10px 0; }
-  .combo:first-of-type { border-top: 0; }
-  .combo .a { font: 700 16px var(--display); }
-  .combo .k { margin-top: 3px; }
-  .combo .nt { color: var(--ink-2); font-size: 14px; margin-top: 3px; }
-  .conf { display: inline-block; font: 500 12px/1.5 var(--display); letter-spacing: .04em; padding: 0 7px; margin-left: 8px; border: 1px solid currentColor; vertical-align: 2px; }
-  .conf.hp { color: var(--green); } .conf.reported { color: var(--amber); } .conf.generic { color: var(--ink-2); }
-  .cl-h { margin: 16px 0 4px; font: 700 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-  .cl-h:first-child { margin-top: 0; }
-
-  /* ---- reference lists ------------------------------------------------------ */
-  dl.qa { margin: 0; }
-  dl.qa dt { font: 700 16px/1.35 var(--display); margin-top: 16px; }
-  dl.qa dt:first-child { margin-top: 0; }
-  dl.qa dd { margin: 4px 0 0; color: var(--ink-2); }
-  .links { list-style: none; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--sheet); }
-  .links li + li { border-top: 1px solid var(--rule); }
-  .links a, .links .row { display: grid; grid-template-columns: 26px 1fr 20px; gap: 10px; align-items: start; padding: 12px 14px; color: var(--ink); text-decoration: none; min-height: 44px; }
-  .links a:hover { background: var(--sheet-2); }
-  .links a b { font-family: var(--display); color: var(--blue); }
-  .links small { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
-  .links svg.i { margin-top: 2px; }
-
-  /* ---- changelog -------------------------------------------------------------- */
-  .clog { background: var(--sheet); border: 2px solid var(--ink); padding: 6px 16px; }
-  .cl-ver { border-top: 1px solid var(--rule); }
-  .cl-ver:first-child { border-top: 0; }
-  .cl-ver summary { cursor: pointer; list-style: none; display: flex; gap: 12px; align-items: center; min-height: 48px; }
+  .cl-ver { border-top: 1px solid var(--line); padding: 12px 0; }
+  .cl-ver:first-child { border-top: 0; padding-top: 0; }
+  .cl-ver summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
   .cl-ver summary::-webkit-details-marker { display: none; }
-  .cl-ver summary::before { content: ""; width: 8px; height: 8px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .18s var(--ease); margin: 0 4px 0 2px; }
-  .cl-ver[open] summary::before { transform: rotate(45deg); }
-  .cl-ver .v { font: 700 18px var(--display); }
-  .cl-ver .d { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
-  .cl-ver .latest { font: 700 11px var(--display); letter-spacing: .12em; text-transform: uppercase; background: var(--yellow); color: var(--on-yellow); padding: 2px 7px; border: 1.5px solid var(--hazard); }
-  .cl-ver h4 { margin: 8px 0 4px; font: 700 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-  .cl-ver ul { margin: 0 0 12px; padding-left: 22px; } .cl-ver li { margin: 4px 0; }
+  .cl-ver summary::before { content: '\25B8'; color: var(--orange); }
+  .cl-ver[open] summary::before { content: '\25BE'; }
+  .cl-ver .v { font-size: 18px; font-weight: 700; color: var(--gold); }
+  .cl-ver .d { color: var(--dim); font-size: 14px; }
+  .cl-ver .latest { font-size: 12px; color: #1a0b03; background: var(--fire); border-radius: 99px; padding: 1px 8px; font-weight: 700; }
+  .cl-ver h4 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .cl-ver ul { margin: 0; padding-left: 22px; } .cl-ver li { margin: 3px 0; }
+  .cl-ver code { color: var(--gold); font-size: 14px; }
 
-  footer { border-top: 3px solid var(--ink); margin-top: 40px; }
-  .foot-in { max-width: 1240px; margin: 0 auto; padding: 22px 24px 48px; font-size: 14px; color: var(--ink-2); display: grid; gap: 6px; }
-  .foot-in b { color: var(--ink); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 99px;
+                 padding: 6px 14px; cursor: pointer; font: inherit; font-size: 14px; }
+  .tabs button[aria-pressed="true"] { background: var(--fire); color: #1a0b03; border-color: transparent; font-weight: 700; }
+  .combo { border-top: 1px solid var(--line); padding: 10px 0; }
+  .combo:first-child { border-top: 0; }
+  .combo .a { font-weight: 700; }
+  .combo .k { color: var(--gold); margin-top: 2px; }
+  .combo .nt { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .conf { font-size: 12px; border-radius: 99px; padding: 1px 8px; margin-left: 8px; border: 1px solid var(--line); font-weight: 400; }
+  .conf.hp { color: var(--ok); border-color: rgba(52,211,153,.4); }
+  .conf.reported { color: var(--orange); border-color: rgba(245,158,11,.4); }
+  .conf.generic { color: var(--dim); }
+  .cl-h { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
 
-  /* ---- responsive --------------------------------------------------------- */
-  @media (max-width: 1100px) {
-    .cover { grid-template-columns: 1fr; }
-    .fig { max-width: 720px; }
-    .bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 960px) {
-    .page { grid-template-columns: minmax(0, 1fr); }
-    .rail { display: none; }
-    .toc-m { display: block; }
-    .bar .barlink.gh { display: none; }
-  }
-  @media (max-width: 760px) {
-    .procs { grid-template-columns: minmax(0, 1fr); }
-    .fig-key { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .bar-in, .page, .foot-in { padding-left: 16px; padding-right: 16px; }
-    .brand-doc, .fig .nts { display: none; }
-    .bar-in { gap: 8px; }
-    .cover { padding-top: 24px; }
-    .cover h1 { font-size: 2.6rem; }
-    .sec-h h2 { font-size: 1.45rem; }
-    .sec-no { width: 34px; height: 34px; font-size: 16px; }
-    .bins { grid-template-columns: minmax(0, 1fr); }
-    .bin { min-height: 0; }
-    .steps { padding: 6px 12px 12px; }
-    .steps > li { padding-left: 40px; }
-    .proc-head, .proc-foot, .nexttool { padding-left: 12px; padding-right: 12px; }
-    .cmd { flex-direction: column; }
-    .cmd code { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .cmd .btn { border-left: 0; border-top: 2px solid var(--ink); }
-    /* The OS chart becomes a stack of entries. */
-    .stack thead { display: none; }
-    .stack tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
-    .stack tbody tr:last-child { border-bottom: 0; }
-    .stack td, .stack th { display: block; padding: 2px 0; border: 0; }
-    .stack td.no { width: auto; }
-    .tbl-wrap { overflow: visible; }
-  }
+  footer { padding: 30px 0 50px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); text-align: center; }
 
-  @media (max-width: 420px) { .bar .ver { display: none; } }
-
-  /* ---- print: only the procedure you asked for ---------------------------- */
-  .print-note { display: none; }
-  @media print {
-    .print-note { display: block; margin: 0; padding: 8px 16px; border-top: 1px solid var(--rule); font-size: 12px; }
-    :root { --paper: #fff; --sheet: #fff; --sheet-2: #fff; --ink: #000; --ink-2: #333; --rule: #999; --code-bg: #fff; --code-ink: #000; }
-    .bar, .rail, .skip, .actions, .proc-foot, .report, .wiz-head, footer .gh { display: none !important; }
-    body.print-diag main > *:not(#diagnose), body.print-diag footer, body.print-diag #diagnose > .sub { display: none !important; }
-    .page { display: block; }
-    .proc, .label { break-inside: avoid; }
-    a { color: #000; }
-  }
+  /* Design switch (Classic | New), top right of the header */
+  header .wrap { position: relative; }
+  .design { position: absolute; top: -53px; right: 20px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .design-l { color: var(--muted); }
+  .design-seg { display: flex; border: 1px solid var(--line); border-radius: 99px; background: var(--panel2); padding: 2px; }
+  .design a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px;
+              border-radius: 99px; color: var(--text); text-decoration: none; }
+  .design a:hover { color: var(--gold); }
+  .design a[aria-current="true"] { background: var(--fire); color: #1a0b03; font-weight: 700; }
+  .design a:focus-visible, .btn:focus-visible, .cmd button:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print { .design { display: none; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the manual</a>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></symbol>
-  <symbol id="i-stick" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="1.5"/><path d="M9 9V3h6v6M10.5 5.5h.01M13.5 5.5h.01"/></symbol>
-  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
-  <symbol id="i-adapter" viewBox="0 0 24 24"><path d="M3 10h5v4H3zM8 12h4M12 8h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-6z"/></symbol>
-  <symbol id="i-hub" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="1.5"/><path d="M7 9V6M12 9V6M17 9V6M12 16v4"/></symbol>
-  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
-  <symbol id="i-cable" viewBox="0 0 24 24"><path d="M5 3v4M9 3v4M4 7h6v4H4zM7 11v3a5 5 0 0 0 10 0v-1M14 9h6v4h-6zM17 9V5"/></symbol>
-  <symbol id="i-light" viewBox="0 0 24 24"><path d="M7 3h10l-2 6H9zM9 9h6v12H9zM12 13v3"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20.5h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7h-3M7 14h10v7H7z"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
-  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></symbol>
-  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14M8 7h8"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M15 3.5a5 5 0 0 0-4.7 6.7L3.5 17v3.5H7l6.8-6.8A5 5 0 0 0 20.5 9l-3 1.5-2.5-1-1-2.5z"/></symbol>
-  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></symbol>
-  <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
-  <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 3v15M9.5 5.5 12 3l2.5 2.5M12 14l-4-3V8.5M12 16l4-3v-2.5"/><circle cx="12" cy="19.5" r="1.5"/><path d="M7 7h2v1.5H7zM16 9.5h.01"/></symbol>
-</svg>
+<nav><div class="wrap">
+  <span class="brand">LAZARUS7</span>
+  <a class="ver" id="navVer" href="#changelog">v1.9.0</a>
+  <a href="#launch">Launch</a>
+  <a href="#diagnose">Diagnose</a>
+  <a href="#identify">Android scan</a>
+  <a href="#firstaid">First aid</a>
+  <a href="#os">Other OSes</a>
+  <a href="#changelog">Changelog</a>
+  <a href="#feedback">Feedback</a>
+  <a href="https://github.com/lance6x5/Lazarus7">GitHub</a>
+</div></nav>
 
-<div class="bar"><div class="bar-in">
-  <a class="brand" href="#top" aria-label="Lazarus7, back to the top">
-    <span class="brand-mark" aria-hidden="true"><svg class="i"><use href="#i-tablet"/></svg></span>
-    <span class="brand-name">LAZARUS7</span>
-    <span class="brand-doc">Service manual &middot; HP Stream 7</span>
-  </a>
-  <a class="ver" id="navVer" href="#changelog" title="Latest release - see the changelog">v1.8.1</a>
-  <a class="barlink gh" href="https://github.com/lance6x5/Lazarus7">GitHub <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
-  <details class="toc-m" id="tocM">
-    <summary><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Contents</summary>
-    <nav class="toc-list" aria-label="Contents"></nav>
-  </details>
-</div></div>
-
-<div class="page">
-<aside class="rail">
-  <nav class="toc-list" id="toc" aria-label="Contents">
-    <span class="label-t">Procedures</span>
-    <ol>
-      <li><a href="#prep"><span>1</span>Before you begin</a></li>
-      <li><a href="#launch"><span>2</span>Get the tool</a></li>
-      <li><a href="#diagnose"><span>3</span>Diagnose</a></li>
-      <li><a href="#firstaid"><span>4</span>First aid</a></li>
-    </ol>
-    <span class="label-t">Reference</span>
-    <ol>
-      <li><a href="#os"><span>5</span>Operating systems</a></li>
-      <li><a href="#identify"><span>6</span>Android Slate 7</a></li>
-    </ol>
-    <span class="label-t">Project</span>
-    <ol>
-      <li><a href="#changelog"><span>7</span>Changelog</a></li>
-      <li><a href="#feedback"><span>8</span>Report a problem</a></li>
-      <li><a href="https://github.com/lance6x5/Lazarus7"><span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span>Source on GitHub</a></li>
-    </ol>
-  </nav>
-</aside>
-
-<main id="main">
-
-<header class="cover" id="top">
-  <div>
-    <h1>LAZARUS<em>7</em></h1>
-    <p class="subtitle">Service manual and recovery wizard for the HP&nbsp;Stream&nbsp;7</p>
-    <p class="lead">Built for the <b>HP Stream 7</b> (label <code>TSW 7H</code>) that shipped with <b>Windows 8.1 with Bing</b>.
-      Back up its WIMBoot Windows, restore factory 8.1, or give it a second life as a Debian tablet, a Kodi media center,
-      or (experimentally) Android. Diagnose right here in your browser, then launch the full tool with one line.</p>
-    <div class="actions">
-      <a class="btn primary" href="#diagnose">Diagnose the tablet <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn" href="#prep"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Before you begin</a>
-    </div>
-    <div class="label hazard big" role="note" aria-labelledby="riskHead">
-      <div class="label-head" id="riskHead"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Warning &middot; Use at your own risk</div>
-      <div class="label-body">
-        <p><b>For help and information only.</b> Lazarus7 is provided "as is", without warranty. Recovering or flashing a device
-          can erase data, brick it or void its warranty. The authors are not liable for any damage or loss. Back up first.
-          <a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">Read the full disclaimer (DISCLAIMER.md)</a>.</p>
-      </div>
-    </div>
-    <!-- Static values are the fallback; the script below refreshes them from the GitHub API. -->
-    <table class="titleblock" id="relinfo" data-version="1.8.1">
-      <caption class="sr">Release information</caption>
-      <tr><th scope="row">Latest release</th><td><a id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">v1.8.1</a></td></tr>
-      <tr><th scope="row">Released</th><td id="chipRel">2026-12-11</td></tr>
-      <tr><th scope="row">Site updated</th><td><a id="chipSite" href="https://github.com/lance6x5/Lazarus7/commits/main/docs">-</a></td></tr>
-      <tr><th scope="row">Applies to</th><td>HP Stream 7, models 5701 and 5709. Android HP Slate 7 as a bonus.</td></tr>
-    </table>
+<header><div class="wrap">
+  <div class="design" role="group" aria-labelledby="designL">
+    <span class="design-l" id="designL">Design:</span>
+    <span class="design-seg">
+      <a href="./" data-design="classic" aria-current="true">Classic</a>
+      <a href="new/" data-design="new">New</a>
+    </span>
   </div>
-
-  <figure class="fig" aria-labelledby="figCap">
-    <div class="fig-head"><span class="label-t" id="figCap">Fig. 1 &middot; Exploded view, HP Stream 7</span><span class="label-t nts" aria-hidden="true">Not to scale</span></div>
-    <svg class="exploded" viewBox="0 0 600 520" role="img" aria-labelledby="figTitle figDesc" focusable="false">
-<title id="figTitle">Figure 1: exploded view of the HP Stream 7</title>
-<desc id="figDesc">Line drawing of the tablet taken apart into four layers, front glass at the top and back cover at the bottom, with eight numbered callouts explained in the key.</desc>
-<g class="guides"><line x1="338" y1="14" x2="338" y2="290" class="f-guide"/><line x1="470" y1="90.2" x2="470" y2="366.2" class="f-guide"/><line x1="129" y1="134.7" x2="129" y2="410.6" class="f-guide"/><line x1="261" y1="210.8" x2="261" y2="486.9" class="f-guide"/></g><g class="layer" style="--i:3" data-layer="4"><g transform="translate(0 7)"><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 290)"><rect x="0" y="0" width="120" height="190" rx="11" class="f-edge" vector-effect="non-scaling-stroke"/></g></g><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 290)" ><rect x="0" y="0" width="120" height="190" rx="11" class="f-sheet" vector-effect="non-scaling-stroke"/><circle cx="60" cy="14" r="5" class="f-thin" vector-effect="non-scaling-stroke"/><g data-part="8"><rect x="32" y="136" width="56" height="34" rx="2" class="f-hidden" vector-effect="non-scaling-stroke"/><path d="M38 146h44M38 154h30M38 162h36" class="f-hidden" vector-effect="non-scaling-stroke"/></g><g data-part="7"><rect x="120" y="22" width="5" height="14" rx="1.5" class="f-ink" vector-effect="non-scaling-stroke"/><rect x="120" y="44" width="5" height="26" rx="1.5" class="f-ink" vector-effect="non-scaling-stroke"/></g></g></g><g class="layer" style="--i:2" data-layer="3"><g transform="translate(0 7)"><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 198)"><rect x="0" y="0" width="120" height="190" rx="11" class="f-edge" vector-effect="non-scaling-stroke"/></g></g><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 198)" ><rect x="0" y="0" width="120" height="190" rx="11" class="f-sheet" vector-effect="non-scaling-stroke"/><g data-part="5"><rect x="12" y="72" width="96" height="104" rx="3" class="f-tint" vector-effect="non-scaling-stroke"/><path d="M24 120l40 40M44 120l40 40M64 120l32 32M24 140l20 20" class="f-thin" vector-effect="non-scaling-stroke"/></g><rect x="12" y="12" width="96" height="52" rx="2" class="f-sheet" vector-effect="non-scaling-stroke"/><rect x="20" y="20" width="26" height="14" rx="1" class="f-thin" vector-effect="non-scaling-stroke"/><g data-part="3"><rect x="80" y="16" width="22" height="22" rx="1" class="f-ink" vector-effect="non-scaling-stroke"/></g><g data-part="4"><rect x="54" y="18" width="20" height="14" rx="1" class="f-ink" vector-effect="non-scaling-stroke"/></g><rect x="54" y="38" width="20" height="12" rx="1" class="f-thin" vector-effect="non-scaling-stroke"/><g data-part="6"><rect x="76" y="-4" width="18" height="8" rx="1.5" class="f-sheet" vector-effect="non-scaling-stroke"/></g></g></g><g class="layer" style="--i:1" data-layer="2"><g transform="translate(0 7)"><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 106)"><rect x="4" y="10" width="112" height="170" rx="3" class="f-edge" vector-effect="non-scaling-stroke"/></g></g><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 106)" data-part="2"><rect x="4" y="10" width="112" height="170" rx="3" class="f-tint" vector-effect="non-scaling-stroke"/><rect x="10" y="18" width="100" height="154" rx="1" class="f-thin" vector-effect="non-scaling-stroke"/><rect x="50" y="180" width="20" height="14" rx="1" class="f-sheet" vector-effect="non-scaling-stroke"/></g></g><g class="layer" style="--i:0" data-layer="1"><g transform="translate(0 7)"><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 14)"><rect x="0" y="0" width="120" height="190" rx="11" class="f-edge" vector-effect="non-scaling-stroke"/></g></g><g transform="matrix(1.0998 0.635 -1.0998 0.635 338 14)" data-part="1"><rect x="0" y="0" width="120" height="190" rx="11" class="f-sheet glass" vector-effect="non-scaling-stroke"/><rect x="8" y="15" width="104" height="160" rx="2" class="f-thin" vector-effect="non-scaling-stroke"/><circle cx="60" cy="7.5" r="2.2" class="f-thin" vector-effect="non-scaling-stroke"/></g></g><g class="callouts"><g class="callout" data-part="1"><path d="M214.8 85.1L54 90H45" class="f-leader"/><circle cx="214.8" cy="85.1" r="2.6" class="f-dot"/><circle cx="30" cy="90" r="14" class="f-badge"/><text x="30" y="95" text-anchor="middle">1</text></g><g class="callout" data-part="2"><path d="M338 258.4L546 196H555" class="f-leader"/><circle cx="338" cy="258.4" r="2.6" class="f-dot"/><circle cx="570" cy="196" r="14" class="f-badge"/><text x="570" y="201" text-anchor="middle">2</text></g><g class="callout" data-part="3"><path d="M408.4 272.9L54 238H45" class="f-leader"/><circle cx="408.4" cy="272.9" r="2.6" class="f-dot"/><circle cx="30" cy="238" r="14" class="f-badge"/><text x="30" y="243" text-anchor="middle">3</text></g><g class="callout" data-part="4"><path d="M380.9 254.5L546 252H555" class="f-leader"/><circle cx="380.9" cy="254.5" r="2.6" class="f-dot"/><circle cx="570" cy="252" r="14" class="f-badge"/><text x="570" y="257" text-anchor="middle">4</text></g><g class="callout" data-part="5"><path d="M217 318.6L54 340H45" class="f-leader"/><circle cx="217" cy="318.6" r="2.6" class="f-dot"/><circle cx="30" cy="340" r="14" class="f-badge"/><text x="30" y="345" text-anchor="middle">5</text></g><g class="callout" data-part="6"><path d="M433.7 250.7L546 312H555" class="f-leader"/><circle cx="433.7" cy="250.7" r="2.6" class="f-dot"/><circle cx="570" cy="312" r="14" class="f-badge"/><text x="570" y="317" text-anchor="middle">6</text></g><g class="callout" data-part="7"><path d="M410.6 404.3L546 430H555" class="f-leader"/><circle cx="410.6" cy="404.3" r="2.6" class="f-dot"/><circle cx="570" cy="430" r="14" class="f-badge"/><text x="570" y="435" text-anchor="middle">7</text></g><g class="callout" data-part="8"><path d="M228 429.7L54 470H45" class="f-leader"/><circle cx="228" cy="429.7" r="2.6" class="f-dot"/><circle cx="30" cy="470" r="14" class="f-badge"/><text x="30" y="475" text-anchor="middle">8</text></g></g></svg>
-    <ol class="fig-key" id="figKey" aria-label="Key to figure 1">
-      <li><a href="#prep" data-part="1"><span class="n">1</span><span><b>Front glass and touchscreen</b><small>Touch doesn't work in Windows Setup: bring a USB keyboard and mouse.</small></span></a></li>
-      <li><a href="#diagnose" data-part="2"><span class="n">2</span><span><b>Display, 800 &times; 1280</b><small>Black screen? A flashlight shows whether the backlight failed.</small></span></a></li>
-      <li><a href="#os" data-part="3"><span class="n">3</span><span><b>Atom Z3735G, 32-bit UEFI</b><small>Boots only media that has <code>EFI\BOOT\BOOTIA32.EFI</code>.</small></span></a></li>
-      <li><a href="#firstaid" data-part="4"><span class="n">4</span><span><b>32 GB eMMC storage</b><small>C: (about 4 GB) and the 5 GB WIMBoot recovery partition. Test it with F2.</small></span></a></li>
-      <li><a href="#p-battery" data-part="5"><span class="n">5</span><span><b>Battery</b><small>A drained battery is the most common "brick".</small></span></a></li>
-      <li><a href="#p-usb" data-part="6"><span class="n">6</span><span><b>Micro-USB port</b><small>Charging and OTG host only. It never shows up on a PC.</small></span></a></li>
-      <li><a href="#p-menu" data-part="7"><span class="n">7</span><span><b>Power and volume buttons</b><small><kbd>Vol&minus;</kbd> + <kbd>Power</kbd> opens the startup menu.</small></span></a></li>
-      <li><a href="#diagnose" data-part="8"><span class="n">8</span><span><b>Back label <code>TSW 7H</code></b><small>Confirms a Stream 7. The model number (5701 or 5709) is here too.</small></span></a></li>
-    </ol>
-  </figure>
-</header>
-
-
-<!-- 1 ------------------------------------------------------------------- -->
-<section id="prep" aria-labelledby="prep-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">1</span><h2 id="prep-h">Before you begin</h2></div>
-  <p class="sub">Ten minutes here can save the tablet. Tick each item as you go: your ticks are kept in this browser only.</p>
-
-  <div class="check" id="prepCheck">
-    <div class="check-head">
-      <h3>Checklist</h3>
-      <span class="ticks" aria-hidden="true" id="prepTicks"></span>
-      <span class="tally" id="prepTally" aria-live="polite">0 of 6 done</span>
-    </div>
-    <ul>
-      <li><label><input type="checkbox" value="charged"><span>The tablet has charged for 4+ hours on a 2 A wall charger<small>Not a PC port. A drained Bay Trail tablet shows nothing for the first hour.</small></span></label></li>
-      <li><label><input type="checkbox" value="backup"><span>Anything you care about is copied off the tablet<small>Restoring, resetting and installing a new OS all erase it.</small></span></label></li>
-      <li><label><input type="checkbox" value="recovery"><span>A recovery drive is made, or you accept that Windows 8.1 can't come back<small>On WIMBoot tablets the recovery partition <em>is</em> Windows 8.1. See <a href="#p-wimboot">the caution in First aid</a>.</small></span></label></li>
-      <li><label><input type="checkbox" value="ids"><span>Serial and product number are noted<small>The Stream7-Check helper saves both. Keep them private: never paste them in an issue.</small></span></label></li>
-      <li><label><input type="checkbox" value="kit"><span>OTG adapter, powered hub, USB keyboard and mouse are to hand<small>Only for USB work. The parts list is below.</small></span></label></li>
-      <li><label><input type="checkbox" value="risk"><span>You've read the disclaimer and accept the risk<small><a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">DISCLAIMER.md</a></small></span></label></li>
-    </ul>
-    <div class="check-foot">
-      <p id="prepNext" class="small muted">Work down the list, then go to <a href="#diagnose">Diagnose</a>.</p>
-      <button class="btn quiet" type="button" id="prepClear"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg>Clear ticks</button>
-    </div>
+  <img src="logo.svg" alt="Lazarus7 - Raise your 7-inch HP tablet from the dead.">
+  <p class="lead">Built for the <b>HP Stream 7</b> (label <code>TSW 7H</code>) that shipped with
+    <b>Windows 8.1 with Bing</b>. Back up its WIMBoot Windows, restore factory 8.1, or give it a second life as a Debian tablet, a Kodi media center, or (experimentally) Android.
+    Diagnose right here in your browser, then launch the full tool with one line.</p>
+  <p class="note" style="max-width:720px;margin:14px auto 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px">
+    <b>For help and information only - use at your own risk.</b> Provided "as is" without warranty. Recovering or
+    flashing a device can erase data, brick it or void its warranty. The authors are not liable for any damage or loss.
+    <a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">Full disclaimer</a>.</p>
+  <!-- Static values are the fallback; the script below refreshes them from the GitHub API. -->
+  <div class="relinfo" id="relinfo" data-version="1.9.0">
+    <a class="chip" id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">Latest release <b>v1.9.0</b></a>
+    <span class="chip" id="chipRel">Released <b>2026-12-11</b></span>
+    <a class="chip" id="chipSite" href="https://github.com/lance6x5/Lazarus7/commits/main/docs">Site updated <b>-</b></a>
   </div>
+</div></header>
 
-  <h3 class="sub-h">Parts and requirements</h3>
-  <p class="sub">What you'll need for USB work. Charging needs only the first two items.</p>
-  <div class="tbl-wrap">
-    <table class="tbl stack">
-      <thead><tr><th scope="col">No.</th><th scope="col">Part</th><th scope="col">Used for</th><th scope="col">Needed</th></tr></thead>
-      <tbody>
-        <tr><td class="no">01</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-plug"/></svg> 2 A wall charger and a short micro-USB cable</th><td>Reviving a drained battery</td><td><span class="tag req">Always</span></td></tr>
-        <tr><td class="no">02</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-pc"/></svg> Windows 10 or 11 PC</th><td>Running Lazarus7 and building USB sticks</td><td><span class="tag req">Always</span></td></tr>
-        <tr><td class="no">03</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-stick"/></svg> Two USB sticks, 8 GB or larger</th><td>One for the recovery drive, one for the new OS</td><td><span class="tag req">USB work</span></td></tr>
-        <tr><td class="no">04</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-adapter"/></svg> Micro-USB OTG adapter</th><td>Plugging USB devices into the tablet</td><td><span class="tag req">USB work</span></td></tr>
-        <tr><td class="no">05</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-hub"/></svg> <b>Powered</b> USB hub</th><td>Keyboard, mouse and stick at the same time</td><td><span class="tag req">USB work</span></td></tr>
-        <tr><td class="no">06</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg> USB keyboard and mouse</th><td>Touch doesn't work in Windows Setup</td><td><span class="tag req">USB work</span></td></tr>
-        <tr><td class="no">07</td><th scope="row"><svg class="i" aria-hidden="true"><use href="#i-cable"/></svg> USB <b>data</b> cable</th><td>Android Slate 7 only: scanning and flashing from a PC</td><td><span class="tag opt">Android only</span></td></tr>
-      </tbody>
-    </table>
-  </div>
+<main class="wrap">
+
+<section id="launch">
+  <h2><span class="n">01</span>Launch the full tool (Windows)</h2>
+  <p class="sub">Building USB sticks and flashing need direct access to your PC, which a web page can't have.
+    Paste this into <b>PowerShell</b>. It fetches the latest release from GitHub, verifies its SHA256, and starts the wizard.</p>
+  <div class="cmd"><code id="cmdRun">irm https://lance6x5.github.io/Lazarus7/run.ps1 | iex</code><button data-copy="cmdRun">Copy</button></div>
+  <p class="note">Want to look around first? Dry run: nothing is erased or flashed.</p>
+  <div class="cmd"><code id="cmdDry">&amp; ([scriptblock]::Create((irm https://lance6x5.github.io/Lazarus7/run.ps1))) -DryRun</code><button data-copy="cmdDry">Copy</button></div>
+  <p class="note">Prefer not to pipe scripts from the web? <a href="https://github.com/lance6x5/Lazarus7/releases/latest">Download the ZIP</a>,
+    read <a href="run.ps1">run.ps1</a>, or clone the repo and double-click <code>Lazarus7.cmd</code>.</p>
 </section>
 
-<!-- 2 ------------------------------------------------------------------- -->
-<section id="launch" aria-labelledby="launch-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">2</span><h2 id="launch-h">Get the tool</h2></div>
-  <p class="sub">Building USB sticks and flashing need direct access to your PC, which a web page can't have. The full tool runs on
-    the Windows PowerShell 5.1 every Windows PC already has: nothing else to install.</p>
-
-  <article class="proc" aria-labelledby="p-launch-h">
-    <div class="proc-head">
-      <span class="code">Procedure 2.1</span>
-      <h3 id="p-launch-h">Launch Lazarus7 from PowerShell</h3>
-      <dl class="meta">
-        <div><dt>Time</dt><dd><span class="chip time"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>About 2 min</span></dd></div>
-        <div><dt>Tools</dt><dd><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-pc"/></svg>Windows PC</span><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Internet</span></dd></div>
-      </dl>
-    </div>
-    <ol class="steps">
-      <li>Open <b>Windows PowerShell</b>: press Start, type <kbd>PowerShell</kbd>, press <kbd>Enter</kbd>.</li>
-      <li>Paste this line and press <kbd>Enter</kbd>. It fetches the latest release from GitHub, verifies its SHA256, and starts the wizard.
-        <div class="cmd"><code id="cmdRun">irm https://lance6x5.github.io/Lazarus7/run.ps1 | iex</code><button class="btn" type="button" data-copy="cmdRun"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-      </li>
-      <li>The wizard opens in a new window. Accept the admin prompt: admin is needed only to write USB sticks.</li>
-      <li>Read and accept the disclaimer on first start, then pick <b>Diagnose</b>.</li>
-    </ol>
-    <div class="nexttool"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg><span>Installs to <code>%LOCALAPPDATA%\Lazarus7\&lt;version&gt;</code>. Prefer not to pipe scripts from the web? Use a parts bin below.</span></div>
-  </article>
-
-  <div class="label" role="note" aria-labelledby="dryHead">
-    <div class="label-head" id="dryHead"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Caution &middot; Do a dry run first</div>
-    <div class="label-body">
-      <p>Want to look around first? A dry run walks every flow and prints what <em>would</em> happen. Nothing is erased or flashed.</p>
-      <div class="cmd"><code id="cmdDry">&amp; ([scriptblock]::Create((irm https://lance6x5.github.io/Lazarus7/run.ps1))) -DryRun</code><button class="btn" type="button" data-copy="cmdDry"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-    </div>
-  </div>
-  <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
-
-  <h3 class="sub-h">Parts bins</h3>
-  <p class="sub">Every way to get Lazarus7, labelled. All of them come from this project on GitHub.</p>
-  <div class="bins">
-    <a class="bin" href="https://github.com/lance6x5/Lazarus7/releases/latest"><span class="bin-card"><span class="bin-code">Bin A</span><span class="bin-name">Lazarus7.zip</span><span class="bin-desc">The latest release, with its <code>.sha256</code> file. Unzip and double-click <code>Lazarus7.cmd</code>.</span></span><span class="bin-act"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download</span></a>
-    <a class="bin" href="run.ps1"><span class="bin-card"><span class="bin-code">Bin B</span><span class="bin-name">run.ps1</span><span class="bin-desc">The short web launcher used in step 2. Read it before you pipe it.</span></span><span class="bin-act"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Read the script</span></a>
-    <a class="bin" href="https://github.com/lance6x5/Lazarus7/blob/main/docs/GUIDE.md"><span class="bin-card"><span class="bin-code">Bin C</span><span class="bin-name">Field guide</span><span class="bin-desc">Everything the tool automates, step by step by hand.</span></span><span class="bin-act"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Open the guide</span></a>
-    <a class="bin" href="https://github.com/lance6x5/Lazarus7"><span class="bin-card"><span class="bin-code">Bin D</span><span class="bin-name">Source code</span><span class="bin-desc">Clone the repo and double-click <code>Lazarus7.cmd</code>. MIT licensed.</span></span><span class="bin-act"><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg>View on GitHub</span></a>
-  </div>
+<section id="diagnose">
+  <h2><span class="n">02</span>Diagnose</h2>
+  <p class="sub">Two questions, then a concrete next step. Runs entirely in your browser, using the same rules as the desktop tool.</p>
+  <div class="card" id="wizard" aria-live="polite"></div>
 </section>
 
-<!-- 3 ------------------------------------------------------------------- -->
-<section id="diagnose" aria-labelledby="diagnose-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">3</span><h2 id="diagnose-h">Diagnose</h2></div>
-  <p class="sub">Two questions, then a procedure to follow. It runs entirely in your browser, using the same rules as the desktop tool.
-    Print or copy the result to keep it next to the tablet.</p>
-  <div class="wiz" id="wizard" aria-live="polite"><div class="wiz-body"><p class="muted">Loading the Diagnose rules&hellip;</p></div></div>
-</section>
-
-<!-- 4 ------------------------------------------------------------------- -->
-<section id="firstaid" aria-labelledby="firstaid-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">4</span><h2 id="firstaid-h">First aid for the Stream 7</h2></div>
-  <p class="sub">No tools needed. Try these before anything else.</p>
-
-  <div class="procs">
-    <article class="proc" id="p-battery" aria-labelledby="p41">
-      <div class="proc-head"><span class="code">Procedure 4.1</span><h3 id="p41">Revive a dead battery</h3>
-        <dl class="meta"><div><dt>Time</dt><dd><span class="chip time"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>4 h or more</span></dd></div>
-          <div><dt>Tools</dt><dd><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-plug"/></svg>2 A charger</span></dd></div></dl></div>
-      <ol class="steps">
-        <li>Plug into a <b>2 A wall charger</b> with a short cable, not a PC port.</li>
-        <li>Leave it for <b>4+ hours</b>. A drained Bay Trail tablet shows nothing for the first hour.</li>
-        <li>Then do a hard reset (procedure 4.2). Still nothing? Try a second charger and cable.</li>
-      </ol>
-    </article>
-
-    <article class="proc" aria-labelledby="p42">
-      <div class="proc-head"><span class="code">Procedure 4.2</span><h3 id="p42">Hard reset</h3>
-        <dl class="meta"><div><dt>Time</dt><dd><span class="chip time"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>1 min</span></dd></div>
-          <div><dt>Tools</dt><dd><span class="chip">None</span></dd></div></dl></div>
-      <ol class="steps">
-        <li>Hold <kbd>Power</kbd> for 15&ndash;30 s.</li>
-        <li>Release, then hold <kbd>Power</kbd> for 5 s to start it.</li>
-      </ol>
-    </article>
-
-    <article class="proc" id="p-menu" aria-labelledby="p43">
-      <div class="proc-head"><span class="code">Procedure 4.3</span><h3 id="p43">Open the startup menu</h3>
-        <dl class="meta"><div><dt>Time</dt><dd><span class="chip time"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>1 min</span></dd></div>
-          <div><dt>Tools</dt><dd><span class="chip">None</span></dd></div></dl></div>
-      <ol class="steps">
-        <li>With the tablet off, hold <kbd>Vol&minus;</kbd>.</li>
-        <li>Press <kbd>Power</kbd> until the HP logo appears, then release Power.</li>
-        <li>Pick a key:
-          <table class="keytable"><tbody>
-            <tr><td><kbd>F2</kbd></td><td>Diagnostics, including the storage (eMMC) test</td></tr>
-            <tr><td><kbd>F9</kbd></td><td>Boot from a USB stick</td></tr>
-            <tr><td><kbd>F10</kbd></td><td>BIOS setup</td></tr>
-            <tr><td><kbd>F11</kbd></td><td>Windows recovery</td></tr>
-          </tbody></table></li>
-      </ol>
-    </article>
-
-    <article class="proc" aria-labelledby="p44">
-      <div class="proc-head"><span class="code">Procedure 4.4</span><h3 id="p44">Refresh or reset Windows 8.1</h3>
-        <dl class="meta"><div><dt>Time</dt><dd><span class="chip time"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>30&ndash;60 min</span></dd></div>
-          <div><dt>Tools</dt><dd><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-plug"/></svg>Charger</span></dd></div></dl></div>
-      <ol class="steps">
-        <li>Open the startup menu (4.3) and press <kbd>F11</kbd>, then choose <b>Troubleshoot</b>.</li>
-        <li><b>Refresh your PC</b> keeps your files. Try it first.</li>
-        <li><b>Reset your PC</b> erases everything and restores factory Windows 8.1.
-          <div class="label" role="note"><div class="label-head"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Warning</div>
-            <div class="label-body"><p>Reset erases all files and apps on the tablet. It needs the WIMBoot recovery partition.</p></div></div></li>
-      </ol>
-    </article>
-  </div>
-
-  <div class="label hazard" id="p-wimboot" role="note" aria-labelledby="wimHead">
-    <div class="label-head" id="wimHead"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Caution &middot; Don't delete the recovery partition</div>
-    <div class="label-body"><p>C: holds only about 4 GB. The rest of Windows 8.1 lives compressed in the roughly 5 GB recovery partition (WIMBoot),
-      so deleting it breaks Windows. Back it up first: Windows' <b>Recovery Drive</b> tool with "Copy the recovery partition" ticked,
-      on its own 8 GB+ stick.</p></div>
-  </div>
-
-  <h3 class="sub-h">Common questions</h3>
-  <div class="panel">
-    <dl class="qa">
-      <dt id="p-usb">Can my PC flash it over a USB cable?</dt>
-      <dd>No. Its micro-USB port is charge + OTG host only, so the tablet never shows up on a PC. The PC <b>builds a USB
-        stick</b>, and the tablet boots it with <kbd>Vol&minus;</kbd> + <kbd>Power</kbd> &rarr; <kbd>F9</kbd>.</dd>
-      <dt>Where do I get recovery media?</dt>
-      <dd>Best: your own recovery drive, saved and verified on your PC with Lazarus7. Then HP Support. HP's Cloud Recovery
-        Tool doesn't cover the Stream 7 or Windows 8.x. <a href="#official">Official sources</a>.</dd>
-      <dt>Android Slate 7 instead?</dt>
-      <dd>Recovery: <kbd>Power</kbd> + <kbd>Vol+</kbd>. Rockchip loader: hold <kbd>Vol+</kbd> while plugging in USB.
-        <a href="#identify">All button combos by model</a>.</dd>
-    </dl>
-  </div>
-</section>
-
-<!-- 5 ------------------------------------------------------------------- -->
-<section id="os" aria-labelledby="os-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">5</span><h2 id="os-h">Operating systems for the Stream 7</h2></div>
-  <p class="sub">Its Atom Z3735G is 64-bit, but the firmware is <b>32-bit UEFI only</b>: install media must contain
-    <code>EFI\BOOT\BOOTIA32.EFI</code>. Lazarus7 checks this for you.</p>
-  <div class="tbl-wrap">
-  <table class="tbl stack">
-    <caption>Compatibility chart</caption>
-    <thead><tr><th scope="col">OS</th><th scope="col">Verdict</th><th scope="col">Notes</th></tr></thead>
-    <tbody>
-    <tr><th scope="row">Windows 8.1 with Bing (stock)</th><td><span class="tag maybe"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Restore only</span></td><td>HP recovery media brings back the factory WIMBoot image with all drivers. Out of support since Jan 2023: fine offline, risky online.</td></tr>
-    <tr><th scope="row"><b>Debian 12 i386</b> (desktop)</th><td><span class="tag yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Recommended</span></td><td>Lazarus7's default. Download is SHA256-verified, with tablet fixes applied after install. Security support to mid-2028.</td></tr>
-    <tr><th scope="row"><b>Debian 12 + Kodi</b> (media center)</th><td><span class="tag yes"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Best media option</span></td><td>Boots straight into Kodi 20, in landscape with working touch. VA-API hardware decode for H.264, MPEG-2 and VC-1 (no HEVC/VP9 hardware on this chip). One script after install.</td></tr>
-    <tr><th scope="row">Debian 13 amd64</th><td><span class="tag no"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Not out of the box</span></td><td>No i386 installer, and the amd64 netinst has only BOOTX64.EFI.</td></tr>
-    <tr><th scope="row">Lubuntu / Xubuntu</th><td><span class="tag maybe"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>With surgery</span></td><td>Add GRUB ia32 by hand.</td></tr>
-    <tr><th scope="row">Alpine / Arch</th><td><span class="tag maybe"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>DIY</span></td><td><code>grub-install --target=i386-efi</code>. Light on 1 GB RAM.</td></tr>
-    <tr><th scope="row">Android-x86 9.0 (32-bit)</th><td><span class="tag maybe"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Experimental</span></td><td>The last Android-x86 release. Its ISO has <code>bootia32.efi</code> (checked), so it boots. Lazarus7 verifies the download with two published checksums. Touch, Wi-Fi and sound are unconfirmed on a Stream 7, so try Live mode first. Android 9 gets no security updates.</td></tr>
-    <tr><th scope="row">LibreELEC, Bliss OS, PrimeOS</th><td><span class="tag no"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>No</span></td><td>LibreELEC has no official 32-bit-UEFI support. Bliss OS and PrimeOS are 64-bit, and same-class Z3735F tablets report boot freezes. For Kodi, use Debian + Kodi.</td></tr>
-    <tr><th scope="row">Windows 10 x86</th><td><span class="tag maybe"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Works, unsupported</span></td><td>Out of support since Oct 2025. May not activate with the 8.1 firmware key: Microsoft stopped honoring 8.x keys in 2023. Needs HP's 5701 drivers. Slow on 1 GB RAM.</td></tr>
-    <tr><th scope="row">Windows 11, ChromeOS Flex, Fedora, Batocera</th><td><span class="tag no"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>No</span></td><td>No 32-bit UEFI support.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="small muted" style="margin-top:10px">Full manual walkthrough: <a href="https://github.com/lance6x5/Lazarus7/blob/main/docs/GUIDE.md">the field guide</a>.</p>
-
-  <h3 class="sub-h" id="official">Official downloads and support</h3>
-  <p class="sub">Official sources only. Lazarus7 doesn't host or link to copies of HP or Microsoft recovery images: they
-    can't be redistributed, and unofficial copies can't be verified.</p>
-  <ul class="links">
-    <li><a href="https://support.hp.com/us-en/contact"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span><b>HP Support</b><small>Ask for Stream 7 recovery media with your serial and product number (Stream7-Check saves both). BIOS password unlock codes come from here too.</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    <li><a href="https://support.hp.com/us-en/drivers/selfservice/hp-stream-tablets/7439994/model/7482041"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span><b>HP Stream 7 Tablet 5701: drivers and software</b><small>Needed after a Windows 10 install: chipset/Driver Pack first, then Goodix touch, Realtek audio, Bluetooth, Kionix sensor.</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    <li><a href="https://www.microsoft.com/en-us/software-download/windows10"><svg class="i" aria-hidden="true"><use href="#i-pc"/></svg><span><b>Microsoft: Windows 10 download</b><small>Use the Media Creation Tool, choose <b>32-bit (x86)</b> and ISO, then build the stick with Lazarus7. The Windows 8.1 download page is gone.</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    <li><a href="https://cdimage.debian.org/cdimage/archive/"><svg class="i" aria-hidden="true"><use href="#i-stick"/></svg><span><b>Debian 12 i386 images</b><small>Lazarus7 fetches and verifies these itself.</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-  </ul>
-</section>
-
-<!-- 6 ------------------------------------------------------------------- -->
-<section id="identify" aria-labelledby="identify-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">6</span><h2 id="identify-h">Identify an Android Slate 7</h2></div>
+<section id="identify">
+  <h2><span class="n">03</span>Identify an Android tablet</h2>
   <p class="sub">For Android HP Slate 7 tablets only. Plug the tablet in with a <b>data</b> cable, then scan.
     Needs Chrome or Edge (WebUSB). Detection only: nothing is sent to the device.</p>
-  <div class="panel">
-    <button class="btn primary" type="button" id="scan"><svg class="i" aria-hidden="true"><use href="#i-usb"/></svg>Scan USB for a tablet</button>
-    <div id="usbres" aria-live="polite"></div>
-    <p class="small muted" style="margin:12px 0 0">An <b>HP Stream 7</b> never shows up on a PC (its port is charge + OTG host only), so
-      no result is normal for it. For Android Slates, try the button combos below while plugging in.</p>
+  <div class="card">
+    <button class="btn primary" id="scan">Scan USB for a tablet</button>
+    <div class="usbres" id="usbres"></div>
+    <p class="note" style="margin-bottom:0">An <b>HP Stream 7</b> never shows up on a PC (its port is charge + OTG host only), so
+      no result is normal for it. For Android Slates, try the key combos below while plugging in.</p>
   </div>
-  <h3 class="sub-h">Slate 7 button combos</h3>
-  <p class="sub">Recovery, fastboot, loader/APX, factory reset and reboot. Pick your model: the number is on the back.
+  <h3 style="margin:26px 0 6px">Slate 7 button combos</h3>
+  <p class="sub">Recovery, fastboot, loader/APX, factory reset and reboot. Pick your model; the number is on the back.
     Each combo shows how well it's confirmed.</p>
-  <div class="panel">
+  <div class="card">
     <div class="tabs" id="comboTabs" role="group" aria-label="Slate 7 model"></div>
-    <div id="comboList" aria-live="polite"><span class="muted">Loading the button combos&hellip;</span></div>
+    <div id="comboList" aria-live="polite"><span class="note">Loading...</span></div>
   </div>
 </section>
 
-<!-- 7 ------------------------------------------------------------------- -->
-<section id="changelog" aria-labelledby="changelog-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">7</span><h2 id="changelog-h">Changelog</h2></div>
-  <p class="sub">What changed in each release. Source:
-    <a href="https://github.com/lance6x5/Lazarus7/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
-  <div class="clog" id="clog"><p class="muted">Loading the changelog&hellip;</p></div>
+<section id="firstaid">
+  <h2><span class="n">04</span>First aid for the Stream 7</h2>
+  <p class="sub">No tools needed. Try these before anything else.</p>
+  <div class="grid">
+    <div class="card"><dl>
+      <dt>Dead battery (most common "brick")</dt>
+      <dd>2 A wall charger, short cable, <b>4+ hours</b>. A drained Bay Trail tablet shows nothing for the first hour.</dd>
+      <dt>Hard reset</dt>
+      <dd>Hold <kbd>Power</kbd> 15-30 s, release, then hold <kbd>Power</kbd> 5 s.</dd>
+    </dl></div>
+    <div class="card"><dl>
+      <dt>Startup menu</dt>
+      <dd>Tablet off: hold <kbd>Vol-</kbd>, press <kbd>Power</kbd> until the HP logo, release Power.</dd>
+      <dd><kbd>F2</kbd> diagnostics &middot; <kbd>F9</kbd> boot USB &middot; <kbd>F10</kbd> BIOS &middot; <kbd>F11</kbd> Windows recovery</dd>
+      <dt>F11 &rarr; Troubleshoot</dt>
+      <dd><b>Refresh your PC</b> keeps your files. <b>Reset your PC</b> erases everything and restores factory Windows 8.1.</dd>
+    </dl></div>
+    <div class="card"><dl>
+      <dt>WIMBoot: don't delete the recovery partition</dt>
+      <dd>C: holds only ~4 GB. The rest of Windows 8.1 lives compressed in the ~5 GB recovery partition, so deleting it
+        breaks Windows. Back it up first: Windows' <b>Recovery Drive</b> tool with "Copy the recovery partition" ticked,
+        on its own 8 GB+ stick.</dd>
+    </dl></div>
+    <div class="card"><dl>
+      <dt>Can my PC flash it over a USB cable?</dt>
+      <dd>No. Its micro-USB port is charge + OTG host only, so the tablet never shows up on a PC. The PC <b>builds a USB
+        stick</b>, and the tablet boots it with <kbd>Vol-</kbd> + <kbd>Power</kbd> &rarr; <kbd>F9</kbd>.</dd>
+      <dt>Where do I get recovery media?</dt>
+      <dd>Best: your own recovery drive, saved and verified on your PC with Lazarus7. Then HP Support. HP's Cloud Recovery
+        Tool doesn't cover the Stream 7 or Windows 8.x.</dd>
+    </dl></div>
+    <div class="card"><dl>
+      <dt>Shopping list for USB work</dt>
+      <dd>micro-USB OTG adapter, a <b>powered</b> USB hub, USB keyboard (+ mouse: touch doesn't work in Windows Setup),
+        two 8 GB+ USB sticks.</dd>
+      <dt>Android Slate 7 instead?</dt>
+      <dd>Recovery: <kbd>Power</kbd> + <kbd>Vol+</kbd>. Rockchip loader: hold <kbd>Vol+</kbd> while plugging in USB.
+        <a href="#identify">All combos by model</a>.</dd>
+    </dl></div>
+  </div>
 </section>
 
-<!-- 8 ------------------------------------------------------------------- -->
-<section id="feedback" aria-labelledby="feedback-h">
-  <div class="sec-h"><span class="sec-no" aria-hidden="true">8</span><h2 id="feedback-h">Report a problem or request a feature</h2></div>
+<section id="os">
+  <h2><span class="n">05</span>Operating systems for the Stream 7</h2>
+  <p class="sub">Its Atom Z3735G is 64-bit, but the firmware is <b>32-bit UEFI only</b>: install media must contain
+    <code>EFI\BOOT\BOOTIA32.EFI</code>. Lazarus7 checks this for you.</p>
+  <div class="card" style="overflow-x:auto">
+  <table>
+    <tr><th>OS</th><th>Verdict</th><th>Notes</th></tr>
+    <tr><td>Windows 8.1 with Bing (stock)</td><td class="m">Restore only</td><td>HP recovery media brings back the factory WIMBoot image with all drivers. Out of support since Jan 2023: fine offline, risky online.</td></tr>
+    <tr><td><b>Debian 12 i386</b> (desktop)</td><td class="y">Recommended</td><td>Lazarus7's default. Download is SHA256-verified, with tablet fixes applied after install. Security support to mid-2028.</td></tr>
+    <tr><td><b>Debian 12 + Kodi</b> (media center)</td><td class="y">Best media option</td><td>Boots straight into Kodi 20, in landscape with working touch. VA-API hardware decode for H.264, MPEG-2 and VC-1 (no HEVC/VP9 hardware on this chip). One script after install.</td></tr>
+    <tr><td>Debian 13 amd64</td><td class="x">Not out of the box</td><td>No i386 installer, and the amd64 netinst has only BOOTX64.EFI.</td></tr>
+    <tr><td>Lubuntu / Xubuntu</td><td class="m">With surgery</td><td>Add GRUB ia32 by hand.</td></tr>
+    <tr><td>Alpine / Arch</td><td class="m">DIY</td><td><code>grub-install --target=i386-efi</code>. Light on 1 GB RAM.</td></tr>
+    <tr><td>Android-x86 9.0 (32-bit)</td><td class="m">Experimental</td><td>Its ISO has <code>bootia32.efi</code> (checked), so it boots. Lazarus7 verifies the download with two published checksums. Touch, Wi-Fi and sound are unconfirmed on a Stream 7, so try Live mode first. Android 9 gets no security updates.</td></tr>
+    <tr><td>LibreELEC, Bliss OS, PrimeOS</td><td class="x">No</td><td>LibreELEC has no official 32-bit-UEFI support. Bliss OS and PrimeOS are 64-bit, and same-class Z3735F tablets report boot freezes. For Kodi, use Debian + Kodi.</td></tr>
+    <tr><td>Windows 10 x86</td><td class="m">Works, unsupported</td><td>Out of support since Oct 2025. May not activate with the 8.1 firmware key: Microsoft stopped honoring 8.x keys in 2023. Needs HP's 5701 drivers. Slow on 1 GB RAM.</td></tr>
+    <tr><td>Windows 11, ChromeOS Flex, Fedora, Batocera</td><td class="x">No</td><td>No 32-bit UEFI support.</td></tr>
+  </table>
+  </div>
+  <p class="note">Full manual walkthrough: <a href="https://github.com/lance6x5/Lazarus7/blob/main/docs/GUIDE.md">the field guide</a>.</p>
+  <h3 style="margin:26px 0 6px">Official downloads and support</h3>
+  <p class="sub">Official sources only. Lazarus7 doesn't host or link to copies of HP or Microsoft recovery images: they
+    can't be redistributed, and unofficial copies can't be verified.</p>
+  <div class="card"><dl>
+    <dt><a href="https://support.hp.com/us-en/contact">HP Support</a></dt>
+    <dd>Ask for Stream 7 recovery media with your serial and product number (Stream7-Check saves both). BIOS password unlock codes come from here too.</dd>
+    <dt><a href="https://support.hp.com/us-en/drivers/selfservice/hp-stream-tablets/7439994/model/7482041">HP Stream 7 Tablet 5701: drivers and software</a></dt>
+    <dd>Needed after a Windows 10 install: chipset/Driver Pack first, then Goodix touch, Realtek audio, Bluetooth, Kionix sensor.</dd>
+    <dt><a href="https://www.microsoft.com/en-us/software-download/windows10">Microsoft: Windows 10 download</a></dt>
+    <dd>Use the Media Creation Tool, choose <b>32-bit (x86)</b> and ISO, then build the stick with Lazarus7. The Windows 8.1 download page is gone.</dd>
+    <dt><a href="https://cdimage.debian.org/cdimage/archive/">Debian 12 i386 images</a></dt>
+    <dd>Lazarus7 fetches and verifies these itself.</dd>
+  </dl></div>
+</section>
+
+<section id="feedback">
+  <h2><span class="n">06</span>Report a problem or request a feature</h2>
   <p class="sub">Reports go to GitHub Issues, where they're labelled and worked on. Needs a free GitHub account.
     <b>Don't paste your product key or serial number.</b></p>
-  <ul class="links">
-    <li><a href="https://github.com/lance6x5/Lazarus7/issues/new?template=bug_report.yml"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span><b>Report a problem</b><small>Wrong advice, an error, a crash</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    <li><a href="https://github.com/lance6x5/Lazarus7/issues/new?template=feature_request.yml"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg><span><b>Request a feature</b><small>A new tablet, a new OS, a better way</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-    <li><a href="https://github.com/lance6x5/Lazarus7/issues/new?template=device_report.yml"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Tell us what worked</b><small>Confirms button combos and fixes for your model</small></span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></li>
-  </ul>
-  <p class="small muted" style="margin-top:10px"><a href="https://github.com/lance6x5/Lazarus7/issues">See open issues</a> before filing, in case yours is already there.</p>
+  <div class="grid">
+    <a class="card btn" style="text-align:left" href="https://github.com/lance6x5/Lazarus7/issues/new?template=bug_report.yml"><b>Report a problem</b><br><span class="note">Wrong advice, an error, a crash</span></a>
+    <a class="card btn" style="text-align:left" href="https://github.com/lance6x5/Lazarus7/issues/new?template=feature_request.yml"><b>Request a feature</b><br><span class="note">A new tablet, a new OS, a better way</span></a>
+    <a class="card btn" style="text-align:left" href="https://github.com/lance6x5/Lazarus7/issues/new?template=device_report.yml"><b>Tell us what worked</b><br><span class="note">Confirms button combos and fixes for your model</span></a>
+  </div>
+  <p class="note"><a href="https://github.com/lance6x5/Lazarus7/issues">See open issues</a> before filing, in case yours is already there.</p>
+</section>
+
+<section id="changelog">
+  <h2><span class="n">07</span>Changelog</h2>
+  <p class="sub">What changed in each release. Source:
+    <a href="https://github.com/lance6x5/Lazarus7/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <div class="card" id="clog"><span class="note">Loading changelog...</span></div>
 </section>
 
 </main>
-</div>
 
-<footer><div class="foot-in">
-  <span><b>Lazarus7</b> &copy; 2026 Silverlight DevTech &middot; <a href="https://github.com/lance6x5/Lazarus7/blob/main/LICENSE">MIT License</a></span>
-  <span>Provided "as is" for information and help only: <b>use at your own risk</b>. The authors are not liable for any damage or data loss (<a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">disclaimer</a>).</span>
-  <span>Independent project, not affiliated with or endorsed by HP Inc. "HP", "Stream" and "Slate" are trademarks of HP Inc.</span>
+<footer><div class="wrap">
+  Lazarus7 &copy; 2026 Silverlight DevTech &middot; <a href="https://github.com/lance6x5/Lazarus7/blob/main/LICENSE">MIT License</a><br>
+  Provided "as is" for information and help only - <b>use at your own risk</b>; the authors are not liable for any damage or data loss (<a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">disclaimer</a>).<br>Independent project, not affiliated with or endorsed by HP Inc. "HP", "Stream" and "Slate" are trademarks of HP Inc.
 </div></footer>
 
 <script>
-function el(tag, attrs, children) {
-  var e = document.createElement(tag);
-  Object.keys(attrs || {}).forEach(function (k) {
-    if (k === 'text') e.textContent = attrs[k];
-    else if (k === 'on') e.addEventListener('click', attrs[k]);
-    else e.setAttribute(k, attrs[k]);
+// ---- design switch: remember the choice, then swap pages without adding a Back step
+document.querySelectorAll('[data-design]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var d = a.getAttribute('data-design');
+    if (a.getAttribute('aria-current') === 'true') return;
+    try { localStorage.setItem('lazarus7.design', d); } catch (x) { /* still switch for this visit */ }
+    location.replace(a.getAttribute('href') + location.hash);
   });
-  (children || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-  return e;
-}
-var SVGNS = 'http://www.w3.org/2000/svg';
-function icon(name) {
-  var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
-  var u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', '#i-' + name); s.appendChild(u);
-  return s;
-}
+});
 
-// ---- copy to clipboard, with a spoken confirmation ------------------------
-var copyStatus = document.getElementById('copyStatus');
-function copyText(text, button, statusEl) {
-  var label = button.querySelector('span') || button;
-  var done = function (ok) {
-    var old = label.textContent;
-    label.textContent = ok ? 'Copied' : 'Press Ctrl+C';
-    if (statusEl) statusEl.textContent = ok ? 'Copied to the clipboard.' : 'Copying was blocked: select the text and press Ctrl+C.';
-    setTimeout(function () { label.textContent = old; if (statusEl) statusEl.textContent = ''; }, 2000);
-  };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-  else done(false);
-}
+// ---- copy buttons --------------------------------------------------------
 document.querySelectorAll('[data-copy]').forEach(function (b) {
-  b.addEventListener('click', function () { copyText(document.getElementById(b.dataset.copy).textContent, b, copyStatus); });
-});
-
-// ---- contents: mobile copy, current section ---------------------------------
-var tocM = document.getElementById('tocM');
-tocM.querySelector('nav').innerHTML = document.getElementById('toc').innerHTML;
-tocM.addEventListener('click', function (e) { if (e.target.closest('a')) tocM.open = false; });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tocM.open) { tocM.open = false; tocM.querySelector('summary').focus(); } });
-if ('IntersectionObserver' in window) {
-  var links = document.querySelectorAll('.toc-list a[href^="#"]');
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      links.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id)); });
+  b.addEventListener('click', function () {
+    var text = document.getElementById(b.dataset.copy).textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
     });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
-}
-
-// ---- figure 1: the key points at its part --------------------------------------
-var fig = document.querySelector('.exploded');
-function markPart(n) {
-  fig.classList.toggle('focus-part', !!n);
-  fig.querySelectorAll('[data-part]').forEach(function (g) {
-    var on = g.getAttribute('data-part') === n;
-    g.classList.toggle(g.classList.contains('callout') ? 'on' : 'part-on', on);
-    if (!on) { g.classList.remove('on'); g.classList.remove('part-on'); }
   });
-}
-document.querySelectorAll('#figKey a').forEach(function (a) {
-  var n = a.getAttribute('data-part');
-  a.addEventListener('mouseenter', function () { markPart(n); });
-  a.addEventListener('focus', function () { markPart(n); });
-  a.addEventListener('mouseleave', function () { markPart(null); });
-  a.addEventListener('blur', function () { markPart(null); });
 });
-
-// ---- before you begin: checklist kept in this browser --------------------------
-var PREP_KEY = 'lazarus7.prep.v1';
-var prepBoxes = Array.prototype.slice.call(document.querySelectorAll('#prepCheck input[type=checkbox]'));
-var ticks = document.getElementById('prepTicks');
-prepBoxes.forEach(function () { ticks.appendChild(el('i')); });
-function readPrep() { try { return JSON.parse(localStorage.getItem(PREP_KEY) || '[]'); } catch (e) { return []; } }
-function savePrep() {
-  var on = prepBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-  try { localStorage.setItem(PREP_KEY, JSON.stringify(on)); } catch (e) { /* private mode: ticks last for this visit */ }
-}
-function showPrep() {
-  var n = prepBoxes.filter(function (b) { return b.checked; }).length;
-  document.getElementById('prepTally').textContent = n + ' of ' + prepBoxes.length + ' done';
-  Array.prototype.forEach.call(ticks.children, function (t, i) { t.classList.toggle('on', i < n); });
-  var next = document.getElementById('prepNext');
-  next.textContent = '';
-  if (n === prepBoxes.length) next.append('All set. Next: ', el('a', { href: '#diagnose', text: 'diagnose the tablet' }), '.');
-  else next.append('Work down the list, then go to ', el('a', { href: '#diagnose', text: 'Diagnose' }), '.');
-}
-var saved = readPrep();
-prepBoxes.forEach(function (b) { b.checked = saved.indexOf(b.value) > -1; b.addEventListener('change', function () { savePrep(); showPrep(); }); });
-document.getElementById('prepClear').addEventListener('click', function () { prepBoxes.forEach(function (b) { b.checked = false; }); savePrep(); showPrep(); });
-showPrep();
 
 // ---- diagnose wizard: rules come from triage.json (shared with src/Lazarus7.Triage.psm1)
 var ANCHOR = { detect: '#identify', firstaid: '#firstaid' };
@@ -897,127 +367,75 @@ function recommend(platform, symptom) {
   return p[symptom] || t.fallback;
 }
 
-// Rough time, tools and risk for each result. Website only: the desktop tool doesn't need them.
-var T = { charger: ['plug', '2 A charger'], kbd: ['keyboard', 'USB keyboard'], otg: ['adapter', 'OTG adapter'], hub: ['hub', 'Powered hub'],
-          stick: ['stick', 'USB stick, 8 GB+'], sticks: ['stick', 'Two USB sticks, 8 GB+'], pc: ['pc', 'Windows PC'], light: ['light', 'Flashlight'],
-          phone: ['phone', 'Phone or browser'], cable: ['cable', 'USB data cable'] };
-var ERASE = 'Some of these steps erase the tablet. Back up first and read each step to the end before you start it.';
-var META = {
-  'Unknown': { time: '5 min', tools: [] },
-  'dead': { time: '4 h or more', tools: ['charger'] },
-  'password': { time: '15 min + HP Support', tools: ['phone'] },
-  'bitlocker': { time: '10 min', tools: ['phone'], risk: ERASE },
-  'Windows:black': { time: '30–90 min', tools: ['kbd', 'otg', 'light'], risk: ERASE },
-  'Windows:c0000225': { time: '1–2 h', tools: ['pc', 'stick', 'kbd', 'otg', 'hub'], risk: 'Rebuilding boot files changes the tablet\'s boot setup, and reinstalling erases it. Run the storage test first and back up what you can.' },
-  'Windows:repair': { time: '30–90 min', tools: ['charger'], risk: '"Reset your PC" erases everything. Try "Refresh your PC" first.' },
-  'Windows:winpass': { time: '15 min', tools: ['phone'], risk: '"Reset your PC" erases all data on the tablet.' },
-  'Windows:logo': { time: '30–90 min', tools: ['pc', 'stick', 'kbd', 'otg'], risk: ERASE },
-  'Windows:noboot': { time: '1–2 h', tools: ['pc', 'stick', 'kbd', 'otg', 'hub'], risk: 'Restoring Windows or deploying Linux erases the tablet.' },
-  'Windows:boots': { time: '1–2 h', tools: ['pc', 'sticks', 'otg', 'hub'] },
-  'Android:logo': { time: '30–60 min', tools: ['pc', 'cable'], risk: 'A factory reset or full flash erases everything on the tablet.' },
-  'Android:noboot': { time: 'About 1 h', tools: ['pc', 'cable'], risk: 'A full firmware flash erases everything on the tablet.' },
-  'Android:boots': { time: '10 min', tools: ['pc', 'cable'] }
-};
-function metaFor(platform, symptom) {
-  return META[platform] || META[platform + ':' + symptom] || META[symptom] || { time: '', tools: [] };
-}
-
 var wiz = document.getElementById('wizard');
 var state = {};
 
-function chip(iconName, text, cls) { return el('span', { 'class': 'chip' + (cls ? ' ' + cls : '') }, [icon(iconName), text]); }
-function head(step, label) {
-  var segs = el('span', { 'class': 'segs', 'aria-hidden': 'true' }, [0, 1, 2].map(function (i) { return el('i', { 'class': i < step ? 'on' : '' }); }));
-  return el('div', { 'class': 'wiz-head' }, [el('span', { 'class': 'label-t', text: label }), segs]);
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'on') e.addEventListener('click', attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  });
+  (children || []).forEach(function (c) { e.appendChild(c); });
+  return e;
+}
+function progress(n) {
+  return el('div', { 'class': 'steps' }, [0, 1, 2].map(function (i) { return el('span', { 'class': i < n ? 'on' : '' }); }));
 }
 function choice(label, hint, fn) {
-  var kids = [el('span', {}, [label].concat(hint ? [el('small', { text: hint })] : [])), icon('arrow')];
-  return el('button', { 'class': 'choice', type: 'button', on: fn }, kids);
+  var kids = [document.createTextNode(label)];
+  if (hint) kids.push(el('small', { text: hint }));
+  return el('button', { 'class': 'choice', on: fn }, kids);
 }
-// Replaces the wizard's content and moves focus to its heading, so keyboard and screen-reader users follow along.
-function render(nodes, focusHeading) {
-  wiz.innerHTML = '';
-  nodes.forEach(function (n) { wiz.appendChild(n); });
-  if (focusHeading) { var h = wiz.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-}
+function render(nodes) { wiz.innerHTML = ''; nodes.forEach(function (n) { wiz.appendChild(n); }); }
 
-function stepPlatform(focus) {
-  render([head(1, 'Step 1 of 2'), el('div', { 'class': 'wiz-body' }, [el('h3', { text: 'Which tablet is it?' }),
+function stepPlatform() {
+  render([progress(1), el('h3', { text: 'Which tablet is it?' }),
     el('div', { 'class': 'choices' }, TRIAGE.platforms.map(function (p) {
       return choice(p.label, p.hint, function () {
         state.platform = p.key;
         if (p.key === 'Unknown') { state.symptom = 'dead'; stepResult(); } else { stepSymptom(); }
       });
-    }))])], focus);
+    }))]);
 }
 function stepSymptom() {
-  render([head(2, 'Step 2 of 2'), el('div', { 'class': 'wiz-body' }, [el('h3', { text: 'What happens when you press Power (after charging)?' }),
+  render([progress(2), el('h3', { text: 'What happens when you press Power (after charging)?' }),
     el('div', { 'class': 'choices' }, TRIAGE.symptoms[state.platform].map(function (s) {
       return choice(s.label, null, function () { state.symptom = s.key; stepResult(); });
     })),
-    el('div', { 'class': 'wiz-nav' }, [el('button', { 'class': 'btn quiet', type: 'button', on: function () { stepPlatform(true); } }, [icon('back'), 'Back'])])])], true);
+    el('p', {}, [el('button', { 'class': 'btn', text: 'Back', on: stepPlatform })])]);
 }
 // Steps starting with two spaces continue the previous step (same rule as the desktop tool).
-function stepTexts(steps) {
-  var out = [];
+function stepList(steps) {
+  var ol = el('ol'), li = null;
   steps.forEach(function (s) {
-    if (/^\s\s/.test(s) && out.length) out[out.length - 1] += ' ' + s.trim();
-    else out.push(s);
+    if (/^\s\s/.test(s) && li) { li.appendChild(document.createTextNode(' ' + s.trim())); return; }
+    li = el('li', { text: s });
+    ol.appendChild(li);
   });
-  return out;
+  return ol;
 }
 function stepResult() {
   var r = recommend(state.platform, state.symptom);
   var plat = TRIAGE.platforms.filter(function (p) { return p.key === state.platform; })[0];
-  var m = metaFor(state.platform, state.symptom);
-  var steps = stepTexts(r.steps);
-  var dl = el('dl', { 'class': 'meta' });
-  if (m.time) dl.appendChild(el('div', {}, [el('dt', { text: 'Time' }), el('dd', {}, [chip('clock', m.time, 'time')])]));
-  dl.appendChild(el('div', {}, [el('dt', { text: 'Tools' }), el('dd', {}, m.tools.length
-    ? m.tools.map(function (k) { return chip(T[k][0], T[k][1]); }) : [el('span', { 'class': 'chip', text: 'None' })])]));
-  var kids = [el('div', { 'class': 'proc-head' }, [
-    el('span', { 'class': 'chip platform' }, [icon('tablet'), plat ? plat.label : state.platform]),
-    el('h3', { text: r.title }), dl])];
-  if (m.risk) kids.push(el('div', { 'class': 'wiz-body', style: 'padding-bottom:0' }, [el('div', { 'class': 'label hazard', role: 'note' }, [
-    el('div', { 'class': 'label-head' }, [icon('warn'), 'Warning']), el('div', { 'class': 'label-body' }, [el('p', { text: m.risk })])])]));
-  kids.push(el('ol', { 'class': 'steps' }, steps.map(function (s) { return el('li', { text: s }); })));
-  if (r.action) kids.push(el('div', { 'class': 'nexttool' }, [icon('terminal'),
-    el('span', {}, ['Next in the tool: ', el('b', { text: 'Lazarus7 › ' + TRIAGE.tools[r.action] })])]));
-
-  var status = el('span', { 'class': 'status grow', role: 'status', 'aria-live': 'polite' });
-  var foot = el('div', { 'class': 'proc-foot' });
-  if (r.action) foot.appendChild(el('a', { 'class': 'btn primary', href: ANCHOR[r.action] || '#launch' },
-    [ANCHOR[r.action] ? 'Take me there' : 'Launch Lazarus7', icon('arrow')]));
-  var copyBtn = el('button', { 'class': 'btn', type: 'button' }, [icon('copy'), el('span', { text: 'Copy steps' })]);
-  copyBtn.addEventListener('click', function () {
-    var lines = [r.title, '(' + (plat ? plat.label : state.platform) + ')'];
-    if (m.time) lines.push('Time: ' + m.time);
-    if (m.tools.length) lines.push('Tools: ' + m.tools.map(function (k) { return T[k][1]; }).join(', '));
-    if (m.risk) lines.push('WARNING: ' + m.risk);
-    lines.push('');
-    steps.forEach(function (s, i) { lines.push((i + 1) + '. ' + s); });
-    if (r.action) lines.push('', 'Next in the tool: Lazarus7 > ' + TRIAGE.tools[r.action]);
-    lines.push('', 'From Lazarus7 v' + SITE_VERSION + ' - use at your own risk: https://lance6x5.github.io/Lazarus7/');
-    copyText(lines.join('\n'), copyBtn, status);
-  });
-  var printBtn = el('button', { 'class': 'btn', type: 'button', on: function () {
-    document.body.classList.add('print-diag'); window.print();
-  } }, [icon('print'), 'Print']);
-  foot.appendChild(copyBtn);
-  foot.appendChild(printBtn);
-  foot.appendChild(status);
-  foot.appendChild(el('button', { 'class': 'btn quiet', type: 'button', on: function () { state = {}; stepPlatform(true); } }, [icon('restart'), 'Start over']));
-  kids.push(foot);
-
+  var kids = [progress(3), el('span', { 'class': 'pill', text: plat ? plat.label : state.platform }),
+    el('h3', { text: r.title }), stepList(r.steps)];
+  if (r.action) kids.push(el('div', { 'class': 'tool', text: 'Next in the tool: Lazarus7 > ' + TRIAGE.tools[r.action] }));
+  var row = el('p', {}, [el('button', { 'class': 'btn', text: 'Start over', on: stepPlatform })]);
+  if (r.action) {
+    row.appendChild(document.createTextNode(' '));
+    row.appendChild(el('a', { 'class': 'btn primary', href: ANCHOR[r.action] || '#launch',
+                              text: ANCHOR[r.action] ? 'Take me there' : 'Launch Lazarus7' }));
+  }
+  kids.push(row);
   var ctx = 'Website Diagnose: ' + (plat ? plat.label : state.platform) +
             (state.platform === 'Unknown' ? '' : ' / ' + symptomLabel(state.platform, state.symptom)) + ' -> "' + r.title + '"';
-  kids.push(el('p', { 'class': 'report' }, ["Didn't solve it? ",
+  kids.push(el('p', { 'class': 'note' }, [document.createTextNode("Didn't solve it? "),
     el('a', { href: issueUrl('bug_report.yml', { context: ctx, version: 'v' + SITE_VERSION }), text: 'Report it on GitHub' }),
-    ' (the diagnosis path is filled in for you).']));
-  kids.push(el('p', { 'class': 'print-note', text: 'Printed from Lazarus7 v' + SITE_VERSION + ' (lance6x5.github.io/Lazarus7). For help and information only: use at your own risk. See DISCLAIMER.md.' }));
-  render([head(3, 'Procedure'), el('article', { 'class': 'proc' }, kids)], true);
+    document.createTextNode(' (the diagnosis path is filled in for you).')]));
+  render([el('div', { 'class': 'rec' }, kids)]);
 }
-window.addEventListener('afterprint', function () { document.body.classList.remove('print-diag'); });
 var SITE_VERSION = document.getElementById('relinfo').getAttribute('data-version');
 function symptomLabel(platform, key) {
   var s = (TRIAGE.symptoms[platform] || []).filter(function (x) { return x.key === key; })[0];
@@ -1034,10 +452,10 @@ function issueUrl(template, fields) {
 
 fetch('triage.json')
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (t) { TRIAGE = t; stepPlatform(false); })
+  .then(function (t) { TRIAGE = t; stepPlatform(); })
   .catch(function () {
-    render([el('div', { 'class': 'wiz-body' }, [el('p', {}, ["Couldn't load the Diagnose rules, so the questions can't be shown. Reload the page, or ",
-      el('a', { href: '#launch', text: 'use the desktop tool' }), ', which has the same Diagnose.'])])]);
+    render([el('span', { 'class': 'note' }, [document.createTextNode('Could not load the Diagnose rules. '),
+      el('a', { href: '#launch', text: 'Use the desktop tool' })])]);
   });
 
 // ---- WebUSB identify (mirrors src/Lazarus7.Detect.psm1) -----------------
@@ -1054,22 +472,23 @@ function hex(n) { return ('0000' + n.toString(16).toUpperCase()).slice(-4); }
 function showDevice(d) {
   var v = VENDORS[d.vendorId];
   res.innerHTML = '';
-  res.appendChild(el('div', { 'class': 'result hit' }, [
-    el('div', {}, [el('b', { text: (v ? v[0] : 'USB device') }), ' - VID ' + hex(d.vendorId) + ' / PID ' + hex(d.productId) + (d.productName ? ' - ' + d.productName : '')]),
+  var card = el('div', { 'class': 'tool hit' }, [
+    el('div', { text: (v ? v[0] : 'USB device') + ' - VID ' + hex(d.vendorId) + ' / PID ' + hex(d.productId) + (d.productName ? ' - ' + d.productName : '') }),
     el('div', { text: v ? v[1] : 'Not a known tablet chip.' }),
     el('div', { text: v ? 'Next: ' + v[2] : '' })
-  ]));
+  ]);
+  res.appendChild(card);
 }
 if (!('usb' in navigator)) {
   scanBtn.disabled = true;
-  res.appendChild(el('div', { 'class': 'result', text: 'This browser has no WebUSB. Use Chrome or Edge, or run "Identify a tablet over USB" in the desktop tool.' }));
+  res.appendChild(el('div', { 'class': 'tool', text: 'This browser has no WebUSB. Use Chrome or Edge, or run "Identify my tablet" in the desktop tool.' }));
 } else {
   scanBtn.addEventListener('click', function () {
     var filters = Object.keys(VENDORS).map(function (v) { return { vendorId: Number(v) }; });
     navigator.usb.requestDevice({ filters: filters }).then(showDevice).catch(function (e) {
       res.innerHTML = '';
-      res.appendChild(el('div', { 'class': 'result', text: e.name === 'NotFoundError'
-        ? 'No tablet picked. If the list was empty: try another (data) cable, another port, and the button combos below.'
+      res.appendChild(el('div', { 'class': 'tool', text: e.name === 'NotFoundError'
+        ? 'No tablet picked. If the list was empty: try another (data) cable, another port, and the key combos in First aid.'
         : 'Scan failed: ' + e.message }));
     });
   });
@@ -1084,9 +503,10 @@ function fmtDate(iso, withTime) {
   if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; o.timeZoneName = 'short'; }
   return d.toLocaleString(undefined, o);
 }
-function setChip(id, value, href) {
+function setChip(id, label, value, href) {
   var c = document.getElementById(id);
-  c.textContent = value;
+  c.textContent = label + ' ';
+  c.appendChild(el('b', { text: value }));
   if (href) c.setAttribute('href', href);
 }
 function getJson(url) {
@@ -1095,18 +515,18 @@ function getJson(url) {
 }
 
 // Fallback for "site updated": the Last-Modified time GitHub Pages serves for this page.
-setChip('chipSite', fmtDate(document.lastModified, true));
+setChip('chipSite', 'Site updated', fmtDate(document.lastModified, true));
 
 getJson('https://api.github.com/repos/' + REPO + '/releases/latest').then(function (rel) {
-  setChip('chipVer', rel.tag_name, rel.html_url);
-  setChip('chipRel', fmtDate(rel.published_at, false));
+  setChip('chipVer', 'Latest release', rel.tag_name, rel.html_url);
+  setChip('chipRel', 'Released', fmtDate(rel.published_at, false));
   document.getElementById('navVer').textContent = rel.tag_name;
 }).catch(function () { /* keep the static fallback */ });
 
 getJson('https://api.github.com/repos/' + REPO + '/commits?path=docs&per_page=1').then(function (list) {
   if (!list.length) return;
   var c = list[0];
-  setChip('chipSite', fmtDate(c.commit.committer.date, true) + ' · ' + c.sha.slice(0, 7),
+  setChip('chipSite', 'Site updated', fmtDate(c.commit.committer.date, true) + ' · ' + c.sha.slice(0, 7),
           'https://github.com/' + REPO + '/commit/' + c.sha);
 }).catch(function () { /* keep the Last-Modified fallback */ });
 
@@ -1148,7 +568,7 @@ function renderChangelog(md) {
   var box = document.getElementById('clog');
   var versions = parseChangelog(md);
   box.innerHTML = '';
-  if (!versions.length) { box.appendChild(el('p', { 'class': 'muted', text: 'No entries yet.' })); return versions; }
+  if (!versions.length) { box.appendChild(el('span', { 'class': 'note', text: 'No entries yet.' })); return versions; }
   versions.forEach(function (v, i) {
     var summary = el('summary', {}, [el('span', { 'class': 'v', text: 'v' + v.version }), el('span', { 'class': 'd', text: v.date })]);
     if (i === 0) summary.appendChild(el('span', { 'class': 'latest', text: 'latest' }));
@@ -1169,7 +589,7 @@ fetch('https://raw.githubusercontent.com/' + REPO + '/main/CHANGELOG.md')
   .catch(function () {
     var box = document.getElementById('clog');
     box.innerHTML = '';
-    box.appendChild(el('p', {}, ["Couldn't load the changelog here. ",
+    box.appendChild(el('span', { 'class': 'note' }, [document.createTextNode('Could not load the changelog. '),
       el('a', { href: 'https://github.com/' + REPO + '/blob/main/CHANGELOG.md', text: 'Read it on GitHub' })]));
   });
 
@@ -1185,7 +605,7 @@ function renderCombos(data, key) {
   tabs.innerHTML = ''; list.innerHTML = '';
   data.models.forEach(function (m) {
     tabs.appendChild(el('button', { type: 'button', 'aria-pressed': String(m.key === key), text: m.name.replace('HP Slate 7 ', '').replace(/[()]/g, '') || m.name,
-                                    title: m.name + (m.chip ? ' - ' + m.chip : ''), on: function () { renderCombos(data, m.key); tabs.querySelector('[aria-pressed="true"]').focus(); } }));
+                                    title: m.name + (m.chip ? ' - ' + m.chip : ''), on: function () { renderCombos(data, m.key); } }));
   });
   var model = data.models.filter(function (m) { return m.key === key; })[0];
   list.appendChild(el('div', { 'class': 'cl-h', text: model.name + (model.chip ? ' - ' + model.chip : '') }));
@@ -1196,7 +616,7 @@ function renderCombos(data, key) {
 fetch('keycombos.json')
   .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(function (d) { renderCombos(d, d.models[0].key); })
-  .catch(function () { document.getElementById('comboList').textContent = "Couldn't load the button combos. Reload the page, or use Lazarus7 > Other HP tablets > Button combos."; });
+  .catch(function () { document.getElementById('comboList').textContent = 'Could not load the button combos.'; });
 
 window.L7 = { parseChangelog: parseChangelog, renderChangelog: renderChangelog };
 </script>

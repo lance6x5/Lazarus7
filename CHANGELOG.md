@@ -5,6 +5,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
 The release workflow publishes the matching section below as each GitHub release's notes, and the
 [website](https://lance6x5.github.io/Lazarus7/#changelog) shows it too.
 
+## [1.9.0] - 2026-12-11
+
+### Added
+- **The original design is back as the default; the new design is one tap away under Design: New.** A
+  "Design: Classic | New" switch sits at the top of both versions of the website. Your choice is remembered on this
+  device and takes effect straight away; first-time visitors see the Classic design. Switching doesn't add an extra
+  step to the Back button, and the "Before you begin" ticks you made in the New design are kept when you switch.
+
+### Changed
+- The Classic design keeps the fixes made since: the © 2026 Silverlight DevTech line, the current version, the
+  "Android-x86 9.0" name, slightly brighter small grey text for easier reading, and visible keyboard focus.
+- The New design now lives at `new/` on the website. `run.ps1`, `triage.json` and `keycombos.json` stay where they
+  were, so the one-line launcher and the desktop tool are unchanged. On phones the New design's top bar shows the
+  switch next to the Contents button.
+
 ## [1.8.1] - 2026-12-11
 
 ### Changed
@@ -160,6 +175,7 @@ The release workflow publishes the matching section below as each GitHub release
 - Android tools: adb/fastboot (Google signature verified), sideload, flash, and the Rockchip flasher flow.
 - Dry-run mode, typed confirmations before destructive steps, Pester tests, field guide.
 
+[1.9.0]: https://github.com/lance6x5/Lazarus7/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/lance6x5/Lazarus7/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/lance6x5/Lazarus7/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/lance6x5/Lazarus7/compare/v1.7.0...v1.7.1

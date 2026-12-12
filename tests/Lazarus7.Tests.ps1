@@ -24,9 +24,11 @@ Describe 'Versioning' {
         $top = [regex]::Match($md, '(?m)^## \[([^\]]+)\]').Groups[1].Value
         $top | Should Be (Get-Lazarus7Version)
     }
-    It 'shows the same version as the fallback on the website' {
-        $html = [IO.File]::ReadAllText((Join-Path $repoRoot 'docs\index.html'))
-        $html -match ('data-version="' + [regex]::Escape((Get-Lazarus7Version)) + '"') | Should Be $true
+    It 'shows the same version as the fallback on both designs of the website' {
+        foreach ($page in 'docs\index.html', 'docs\new\index.html') {
+            $html = [IO.File]::ReadAllText((Join-Path $repoRoot $page))
+            $html -match ('data-version="' + [regex]::Escape((Get-Lazarus7Version)) + '"') | Should Be $true
+        }
     }
 }
 
@@ -189,7 +191,7 @@ Describe 'Disclaimer' {
         $d -match 'not liable' | Should Be $true
     }
     It 'is linked from the README, the website, the guide and the NOTICE' {
-        foreach ($f in 'README.md', 'docs\index.html', 'docs\GUIDE.md', 'NOTICE.md') {
+        foreach ($f in 'README.md', 'docs\index.html', 'docs\new\index.html', 'docs\GUIDE.md', 'NOTICE.md') {
             [IO.File]::ReadAllText((Join-Path $root $f)) -match 'DISCLAIMER\.md' | Should Be $true
         }
     }
@@ -322,27 +324,56 @@ Describe 'USB source checks' {
 }
 
 Describe 'Website' {
+    # Classic design at docs/ (the default), New design at docs/new/. Both share triage.json,
+    # keycombos.json and run.ps1 in docs/, which the desktop tool and the web launcher use too.
     $root = Split-Path $PSScriptRoot
-    $html = [IO.File]::ReadAllText((Join-Path $root 'docs\index.html'))
-    It 'self-hosts its fonts, each listed with a matching SHA-256 in THIRD-PARTY-NOTICES.md' {
+    $classic = [IO.File]::ReadAllText((Join-Path $root 'docs\index.html'))
+    $new = [IO.File]::ReadAllText((Join-Path $root 'docs\new\index.html'))
+    It 'self-hosts the New design''s fonts, each listed with a matching SHA-256 in THIRD-PARTY-NOTICES.md' {
         $notices = [IO.File]::ReadAllText((Join-Path $root 'THIRD-PARTY-NOTICES.md'))
-        $fonts = @([regex]::Matches($html, 'url\("(fonts/[^"]+\.woff2)"\)') | ForEach-Object { $_.Groups[1].Value })
+        $fonts = @([regex]::Matches($new, 'url\("(fonts/[^"]+\.woff2)"\)') | ForEach-Object { $_.Groups[1].Value })
         $fonts.Count | Should Be 4
         foreach ($f in $fonts) {
-            $file = Join-Path $root ('docs\' + $f.Replace('/', '\'))
+            $file = Join-Path $root ('docs\new\' + $f.Replace('/', '\'))
             Test-Path $file | Should Be $true
             $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower()
-            $notices -match ([regex]::Escape('docs/' + $f) + '`[^\r\n]*' + $hash) | Should Be $true
+            $notices -match ([regex]::Escape('docs/new/' + $f) + '`[^\r\n]*' + $hash) | Should Be $true
         }
-        Test-Path (Join-Path $root 'docs\fonts\OFL.txt') | Should Be $true
+        Test-Path (Join-Path $root 'docs\new\fonts\OFL.txt') | Should Be $true
     }
     It 'loads no fonts or stylesheets from other sites' {
-        $html -match '<link[^>]+href="https?:' | Should Be $false
-        $html -match '@import' | Should Be $false
-        $html -match 'url\("?https?:' | Should Be $false
+        foreach ($html in $classic, $new) {
+            $html -match '<link[^>]+href="https?:' | Should Be $false
+            $html -match '@import' | Should Be $false
+            $html -match 'url\("?https?:' | Should Be $false
+        }
     }
-    It 'keeps the use-at-your-own-risk warning under the title and in the footer' {
-        $html -match 'Warning &middot; Use at your own risk' | Should Be $true
-        $html -match '(?s)<footer>.*use at your own risk.*</footer>' | Should Be $true
+    It 'keeps the use-at-your-own-risk warning under the title and in the footer of both designs' {
+        $new -match 'Warning &middot; Use at your own risk' | Should Be $true
+        $classic -match '(?s)<header>.*use at your own risk.*</header>' | Should Be $true
+        foreach ($html in $classic, $new) {
+            $html -match '(?s)<footer>.*use at your own risk.*</footer>' | Should Be $true
+            $html -match '&copy; 2026 Silverlight DevTech' | Should Be $true
+        }
+    }
+    It 'offers the Classic | New design switch on both designs, remembered under lazarus7.design' {
+        foreach ($html in $classic, $new) {
+            $html -match 'data-design="classic"' | Should Be $true
+            $html -match 'data-design="new"' | Should Be $true
+            $html -match "localStorage\.getItem\('lazarus7\.design'\)" | Should Be $true
+            $html -match "localStorage\.setItem\('lazarus7\.design', d\)" | Should Be $true
+        }
+        # Only an explicit "new" leaves Classic, so first-time visitors stay on Classic.
+        $classic -match "getItem\('lazarus7\.design'\) === 'new'" | Should Be $true
+        $new -match "getItem\('lazarus7\.design'\) !== 'new'" | Should Be $true
+    }
+    It 'reads the shared data files from docs/ in both designs' {
+        foreach ($f in 'triage.json', 'keycombos.json', 'run.ps1', 'logo.svg') { Test-Path (Join-Path $root "docs\$f") | Should Be $true }
+        $classic -match "fetch\('triage\.json'\)" | Should Be $true
+        $classic -match "fetch\('keycombos\.json'\)" | Should Be $true
+        $new -match "fetch\('\.\./triage\.json'\)" | Should Be $true
+        $new -match "fetch\('\.\./keycombos\.json'\)" | Should Be $true
+        $new -match 'href="\.\./run\.ps1"' | Should Be $true
+        Test-Path (Join-Path $root 'docs\new\favicon.svg') | Should Be $true
     }
 }

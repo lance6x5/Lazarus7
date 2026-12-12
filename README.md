@@ -28,7 +28,7 @@ tablets get ADB, fastboot and Rockchip tools as a secondary path.
   | |___   / ___ \   / /_   / ___ \  |  _ <  | |_| |  ___) |   / /
   |_____| /_/   \_\ /____| /_/   \_\ |_| \_\  \___/  |____/   /_/
 
-  Raise your 7-inch HP tablet from the dead.   v1.8.1
+  Raise your 7-inch HP tablet from the dead.   v1.9.0
 ```
 
 > [!WARNING]
@@ -112,12 +112,14 @@ Lazarus7.ps1          main wizard
 src/                  modules: Ui, Detect, Triage, Download, Usb, Android
 payload/windows/      Stream7-Check helper, runs on the tablet under Windows 8.1 / 10
 payload/linux/        Debian post-install tune-up, runs on the tablet under Debian
-docs/                 GitHub Pages site (index.html, run.ps1 launcher), triage.json (shared Diagnose rules), field guide, logo
+docs/                 GitHub Pages site: Classic design (index.html, the default) and New design (new/),
+                      run.ps1 launcher, triage.json and keycombos.json (shared with the tool), field guide, logo
 tests/                Pester tests:  Invoke-Pester .\tests
 .github/workflows/    release.yml: tag v* -> tests -> Lazarus7.zip + .sha256 release
 ```
 
-Releasing: bump `Lazarus7Version` in `src/Lazarus7.Ui.psm1` and the site's `data-version`. Then add a
+Releasing: bump `Lazarus7Version` in `src/Lazarus7.Ui.psm1` and the site's `data-version` (in both
+`docs/index.html` and `docs/new/index.html`). Then add a
 `## [x.y.z] - date` section to [CHANGELOG.md](CHANGELOG.md), and run `git tag vx.y.z && git push --tags`. The workflow
 refuses a tag that doesn't match the code. It runs the tests and publishes the zip that the web launcher picks up, with
 that changelog section as the release notes. The website shows the latest version, its release date, when the
