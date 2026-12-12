@@ -1,4 +1,4 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Verified downloads: Debian netinst images (SHA256 from cdimage.debian.org) and

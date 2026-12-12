@@ -1,4 +1,4 @@
-# Lazarus7 web launcher - Copyright (c) 2026 lance6x5 - MIT License
+# Lazarus7 web launcher - Copyright (c) 2026 Silverlight DevTech - MIT License
 #
 # Downloads the latest Lazarus7 release from GitHub, verifies its SHA256,
 # unpacks it to %LOCALAPPDATA%\Lazarus7\<version> and starts it.

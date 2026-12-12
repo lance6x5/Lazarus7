@@ -1,5 +1,5 @@
 @echo off
-rem Lazarus7 - Copyright (c) 2026 lance6x5 - MIT License
+rem Lazarus7 - Copyright (c) 2026 Silverlight DevTech - MIT License
 rem
 rem Boot repair for the HP Stream 7, run from a Windows SETUP / RECOVERY stick:
 rem   boot the stick (Vol- + Power -> F9), choose "Repair your computer" ->

@@ -1,10 +1,10 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Console UI: banner, menus, prompts, file pickers. Plain ASCII on purpose so it
 # renders correctly in the stock Windows PowerShell 5.1 console.
 
-$script:Lazarus7Version = '1.8.0'
+$script:Lazarus7Version = '1.8.1'
 
 # figlet "standard"-style glyphs, rendered by Show-Lazarus7Banner so that the
 # columns always line up.

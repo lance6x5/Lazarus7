@@ -1,5 +1,5 @@
 {
-  "_comment": "Lazarus7 (c) 2026 lance6x5, MIT. Button combos for Android HP Slate 7 tablets. Read by src/Lazarus7.Android.psm1 and docs/index.html. confidence: hp = HP Support Community / HP docs; reported = third-party guides or forum reports; generic = standard Android or chip-family behaviour, not confirmed on this model. Keep ASCII.",
+  "_comment": "Lazarus7 (c) 2026 Silverlight DevTech, MIT. Button combos for Android HP Slate 7 tablets. Read by src/Lazarus7.Android.psm1 and docs/index.html. confidence: hp = HP Support Community / HP docs; reported = third-party guides or forum reports; generic = standard Android or chip-family behaviour, not confirmed on this model. Keep ASCII.",
   "confidenceLabels": {
     "hp": "HP-confirmed",
     "reported": "reported by owners",

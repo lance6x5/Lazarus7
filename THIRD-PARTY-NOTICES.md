@@ -1,6 +1,6 @@
 # Third-party notices
 
-Lazarus7 itself is © 2026 lance6x5 under the [MIT License](LICENSE). The website (`docs/`) serves these fonts from
+Lazarus7 itself is © 2026 Silverlight DevTech under the [MIT License](LICENSE). The website (`docs/`) serves these fonts from
 this repository, so pages load no fonts from anywhere else. They're the Latin subsets published by the Fontsource
 project (version 5.3.1), unmodified.
 

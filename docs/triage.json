@@ -1,5 +1,5 @@
 {
-  "_comment": "Lazarus7 (c) 2026 lance6x5, MIT. Single source for the Diagnose wizard: read by src/Lazarus7.Triage.psm1 and docs/index.html. Steps starting with two spaces continue the previous step. Keep ASCII.",
+  "_comment": "Lazarus7 (c) 2026 Silverlight DevTech, MIT. Single source for the Diagnose wizard: read by src/Lazarus7.Triage.psm1 and docs/index.html. Steps starting with two spaces continue the previous step. Keep ASCII.",
   "platforms": [
     { "key": "Windows", "label": "HP Stream 7 - came with Windows 8.1", "hint": "label TSW 7H - what Lazarus7 is built for" },
     { "key": "Android", "label": "HP Slate 7 - Android", "hint": "secondary support" },

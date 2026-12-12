@@ -1,4 +1,4 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Pester tests (compatible with the Pester 3.4 that ships with Windows).

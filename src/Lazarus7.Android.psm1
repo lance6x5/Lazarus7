@@ -1,4 +1,4 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Android HP Slate 7 recovery: ADB / fastboot wrappers and the Rockchip flash flow.

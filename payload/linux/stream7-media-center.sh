@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lazarus7 - Copyright (c) 2026 lance6x5
+# Lazarus7 - Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Turns Debian 12 (i386) on the HP Stream 7 into a Kodi media center that

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Builds USB sticks the HP Stream 7's 32-bit UEFI will actually boot:

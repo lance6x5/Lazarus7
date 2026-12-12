@@ -28,7 +28,7 @@ tablets get ADB, fastboot and Rockchip tools as a secondary path.
   | |___   / ___ \   / /_   / ___ \  |  _ <  | |_| |  ___) |   / /
   |_____| /_/   \_\ /____| /_/   \_\ |_| \_\  \___/  |____/   /_/
 
-  Raise your 7-inch HP tablet from the dead.   v1.8.0
+  Raise your 7-inch HP tablet from the dead.   v1.8.1
 ```
 
 > [!WARNING]
@@ -141,5 +141,5 @@ Pull requests are welcome. Run `Invoke-Pester .\tests` before opening one.
 
 ## License
 
-[MIT](LICENSE) © 2026 lance6x5. Lazarus7 is an independent project, **not affiliated with HP Inc.**
+[MIT](LICENSE) © 2026 Silverlight DevTech. Lazarus7 is an independent project, **not affiliated with HP Inc.**
 See [DISCLAIMER.md](DISCLAIMER.md) (use at your own risk, no liability) and [NOTICE.md](NOTICE.md) (trademarks).

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 lance6x5
+# Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Read-only USB detection: figures out which tablet chip / mode is talking to the PC.

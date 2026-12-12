@@ -1,5 +1,5 @@
 @echo off
-rem Lazarus7 - Copyright (c) 2026 lance6x5 - MIT License
+rem Lazarus7 - Copyright (c) 2026 Silverlight DevTech - MIT License
 rem Run this ON THE HP STREAM 7 (Windows 8.1 / 10): double-tap it in File Explorer.
 rem Asks for admin so it can read WIMBoot / BitLocker status and turn off Fast Startup.
 

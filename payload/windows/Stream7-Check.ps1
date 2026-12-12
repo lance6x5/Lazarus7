@@ -1,4 +1,4 @@
-# Lazarus7 - Copyright (c) 2026 lance6x5
+# Lazarus7 - Copyright (c) 2026 Silverlight DevTech
 # SPDX-License-Identifier: MIT
 #
 # Runs ON THE HP STREAM 7 under Windows 8.1 (PowerShell 4.0) or Windows 10.

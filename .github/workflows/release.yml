@@ -1,4 +1,4 @@
-# Lazarus7 - Copyright (c) 2026 lance6x5 - MIT License
+# Lazarus7 - Copyright (c) 2026 Silverlight DevTech - MIT License
 #
 # Push a tag like v1.1.0 and this builds Lazarus7.zip + Lazarus7.zip.sha256
 # and publishes them as a GitHub release. The web launcher (docs/run.ps1)

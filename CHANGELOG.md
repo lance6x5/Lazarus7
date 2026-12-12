@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 The release workflow publishes the matching section below as each GitHub release's notes, and the
 [website](https://lance6x5.github.io/Lazarus7/#changelog) shows it too.
 
+## [1.8.1] - 2026-12-11
+
+### Changed
+- Lazarus7 is now a Silverlight DevTech project: the copyright line in the licence, the website, the scripts and the downloads reads © 2026 Silverlight DevTech. It is still free and open source under the same MIT License.
+
 ## [1.8.0] - 2026-12-11
 
 ### Changed
@@ -155,6 +160,8 @@ The release workflow publishes the matching section below as each GitHub release
 - Android tools: adb/fastboot (Google signature verified), sideload, flash, and the Rockchip flasher flow.
 - Dry-run mode, typed confirmations before destructive steps, Pester tests, field guide.
 
+[1.8.1]: https://github.com/lance6x5/Lazarus7/compare/v1.8.0...v1.8.1
+[1.8.0]: https://github.com/lance6x5/Lazarus7/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/lance6x5/Lazarus7/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/lance6x5/Lazarus7/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/lance6x5/Lazarus7/compare/v1.5.0...v1.6.0

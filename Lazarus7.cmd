@@ -1,5 +1,5 @@
 @echo off
-rem Lazarus7 launcher - Copyright (c) 2026 lance6x5 - MIT License
+rem Lazarus7 launcher - Copyright (c) 2026 Silverlight DevTech - MIT License
 rem Double-click to start. Asks for admin (needed to write USB sticks).
 rem   Lazarus7.cmd --dry-run   walk through everything without changing anything
 
