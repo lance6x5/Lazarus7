@@ -11,5 +11,7 @@
   cdimage.debian.org (SHA256-verified), Android-x86 from SourceForge (SHA-1 and MD5 verified against two published
   sources), and Android platform-tools from Google (Authenticode-verified). Kodi is installed from Debian's own
   archive on the tablet. Everything else you supply yourself.
+- The website uses the Oxanium and Noto Sans fonts (SIL Open Font License 1.1), served from this repository. See
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Flashing firmware and erasing disks can make things worse. Lazarus7 asks before every destructive step, but you
   use it at your own risk. See [DISCLAIMER.md](DISCLAIMER.md) and the warranty disclaimer in the [license](LICENSE).

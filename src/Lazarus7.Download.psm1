@@ -133,13 +133,13 @@ function Get-L7VerifiedDebianIso {
 }
 
 <#
-  Android-x86 9.0-r2 (32-bit) - the last Android-x86 release, and its ISO ships
+  Android-x86 9.0 (release 2, 32-bit) - the last Android-x86 release, and its ISO ships
   EFI/BOOT/bootia32.efi, so the Stream 7 can boot it. Checked against two
   independent published hashes: SHA-1 from android-x86.org's release note and
   MD5 from SourceForge's file listing. Both must match.
 #>
 $script:AndroidX86 = [pscustomobject]@{
-    Name      = 'Android-x86 9.0-r2 (32-bit)'
+    Name      = 'Android-x86 9.0 (32-bit)'
     FileName  = 'android-x86-9.0-r2.iso'
     Urls      = @('https://master.dl.sourceforge.net/project/android-x86/Release%209.0/android-x86-9.0-r2.iso?viasf=1',
                   'https://downloads.sourceforge.net/project/android-x86/Release%209.0/android-x86-9.0-r2.iso')

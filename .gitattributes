@@ -6,3 +6,5 @@
 *.ps1   text eol=crlf
 *.psm1  text eol=crlf
 *.svg   text eol=lf
+# Fonts for the website: binary, stored byte for byte.
+*.woff2 binary

@@ -5,6 +5,38 @@ and versions follow [Semantic Versioning](https://semver.org/).
 The release workflow publishes the matching section below as each GitHub release's notes, and the
 [website](https://lance6x5.github.io/Lazarus7/#changelog) shows it too.
 
+## [1.8.0] - 2026-12-11
+
+### Changed
+- **The website is now laid out like a service manual.** Manual-paper light pages, or a charcoal "workbench at
+  night" look when your system is set to dark. Clear Oxanium headings, easy-to-read Noto Sans text, safety-yellow
+  labels and a contents list that shows where you are (a Contents button on phones).
+- An **exploded-view drawing of the Stream 7** opens the page. Its eight numbered parts (screen, firmware, storage,
+  battery, port, buttons, back label) each explain the one thing that matters for recovery and link to the right
+  section. Point at a part in the key to find it in the drawing.
+- Steps are set out as **numbered procedures** with an estimated time and the tools you'll need, and risky steps carry
+  **yellow-and-black warning labels**. The use-at-your-own-risk disclaimer is now a large warning label under the
+  title, and it's still in the footer.
+- Ways to get the tool (release zip, `run.ps1`, the field guide, the source) are shown as labelled **parts bins**.
+- Diagnose moves you to each new question and the result for keyboard and screen-reader users, shows its step
+  ("Step 1 of 2"), and has a clearer message if its rules can't load.
+- The operating-system chart marks each verdict with an icon as well as a colour, and turns into readable entries on
+  phones instead of squashed columns.
+- Copy buttons confirm "Copied" out loud for screen readers, and say what to do if the browser blocks copying.
+- The logo has been redrawn to match the new look.
+
+### Added
+- **Before you begin**: a checklist (charged, backed up, recovery drive, serial noted, USB kit, disclaimer read) that
+  remembers your ticks in this browser only, plus a **parts and requirements** table of what you need for USB work.
+- **Diagnose results as a procedure card**: estimated time, tools needed and a warning when the steps can erase the
+  tablet, with **Print** (prints just that procedure) and **Copy steps** (plain text, to keep next to the tablet).
+- The site's fonts are stored in the repository, so the page loads no fonts from anywhere else. Their licences are in
+  THIRD-PARTY-NOTICES.md.
+
+### Fixed
+- Wording: Android-x86 is now called "Android-x86 9.0" everywhere: in the tool's download messages (matching its
+  menu), the guide, the site and this changelog.
+
 ## [1.7.1] - 2026-11-27
 
 ### Added
@@ -24,7 +56,7 @@ The release workflow publishes the matching section below as each GitHub release
   VA-API: H.264, MPEG-2 and VC-1 in hardware). It auto-logs into a *Lazarus7 Kodi* session, which rotates the
   portrait 800x1280 panel to landscape and maps the Goodix touchscreen to match. Options: `--rotate`,
   `--no-autologin`, `--user`.
-- **Android-x86 9.0-r2 (32-bit), experimental**: Deploy an OS downloads it from SourceForge. Both checksums must match:
+- **Android-x86 9.0 (32-bit), experimental**: Deploy an OS downloads it from SourceForge. Both checksums must match:
   SHA-1 from android-x86.org's release note and MD5 from SourceForge. Its ISO ships `bootia32.efi` (checked), so the
   Stream 7 boots it. You're told to try Live mode first.
 - Guide 5b (Kodi) and 5c (Android-x86), and a fuller OS table on the site and in the guide. LibreELEC, Bliss OS and

@@ -320,3 +320,29 @@ Describe 'USB source checks' {
         @(Get-L7OversizedFile $root).Count | Should Be 0
     }
 }
+
+Describe 'Website' {
+    $root = Split-Path $PSScriptRoot
+    $html = [IO.File]::ReadAllText((Join-Path $root 'docs\index.html'))
+    It 'self-hosts its fonts, each listed with a matching SHA-256 in THIRD-PARTY-NOTICES.md' {
+        $notices = [IO.File]::ReadAllText((Join-Path $root 'THIRD-PARTY-NOTICES.md'))
+        $fonts = @([regex]::Matches($html, 'url\("(fonts/[^"]+\.woff2)"\)') | ForEach-Object { $_.Groups[1].Value })
+        $fonts.Count | Should Be 4
+        foreach ($f in $fonts) {
+            $file = Join-Path $root ('docs\' + $f.Replace('/', '\'))
+            Test-Path $file | Should Be $true
+            $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower()
+            $notices -match ([regex]::Escape('docs/' + $f) + '`[^\r\n]*' + $hash) | Should Be $true
+        }
+        Test-Path (Join-Path $root 'docs\fonts\OFL.txt') | Should Be $true
+    }
+    It 'loads no fonts or stylesheets from other sites' {
+        $html -match '<link[^>]+href="https?:' | Should Be $false
+        $html -match '@import' | Should Be $false
+        $html -match 'url\("?https?:' | Should Be $false
+    }
+    It 'keeps the use-at-your-own-risk warning under the title and in the footer' {
+        $html -match 'Warning &middot; Use at your own risk' | Should Be $true
+        $html -match '(?s)<footer>.*use at your own risk.*</footer>' | Should Be $true
+    }
+}

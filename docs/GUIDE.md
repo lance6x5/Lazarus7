@@ -226,7 +226,7 @@ not just forum posts.
 |---|---|---|
 | **Debian 12 i386** (desktop) | ✅ Recommended (Lazarus7 default) | The Debian wiki has a Stream 7 page. WiFi, touch, audio and display work. Suspend and backlight need the post-install fix. Security support (LTS) runs to mid-2028. |
 | **Debian 12 i386 + Kodi** (media center) | ✅ Best media option | Kodi 20.1, `i965-va-driver` (Bay Trail VA-API) and lightdm are all in Debian 12 i386. Lazarus7's script boots straight into Kodi in landscape. See 5b. |
-| **Android-x86 9.0-r2, 32-bit** | ⚠️ Experimental | The ISO ships `EFI/BOOT/bootia32.efi` (checked), so it boots. Touch, Wi-Fi, sound and rotation are unconfirmed on a Stream 7. Android 9 gets no security updates. See 5c. |
+| **Android-x86 9.0, 32-bit** | ⚠️ Experimental | The ISO ships `EFI/BOOT/bootia32.efi` (checked), so it boots. Touch, Wi-Fi, sound and rotation are unconfirmed on a Stream 7. Android 9 gets no security updates. See 5c. |
 | LibreELEC (Kodi OS) | ❌ | No official 32-bit-UEFI support; only a 2016 community build. Use Debian + Kodi instead. |
 | Bliss OS / PrimeOS | ❌ | 64-bit Android builds. A 2026 report on a same-class Z3735F tablet shows boot freezes and dead touch. |
 | Debian 13 amd64 | ❌ Not out of the box | Debian 13 dropped i386 installers, and the amd64 netinst has only `BOOTX64.EFI` (checked on 13.8). |
@@ -282,10 +282,10 @@ transcode. Kodi works as a client for Jellyfin, Plex and DLNA/SMB shares, and fo
 single mono speaker, or the headphone jack. Use Bluetooth or the jack for anything better.
 
 ### 5c. Android: Android-x86 9.0 (32-bit), experimental
-Android-x86 9.0-r2 is the last Android-x86 release, and its 32-bit ISO carries a 32-bit EFI loader, so the Stream 7 can
+Android-x86 9.0 (release 2) is the last Android-x86 release, and its 32-bit ISO carries a 32-bit EFI loader, so the Stream 7 can
 boot it. **Nobody has confirmed touch, Wi-Fi (RTL8723BS), sound (RT5645) or rotation on a Stream 7 yet.** Android 9
 (2018) gets no security updates, and a growing number of apps no longer support it.
-1. `Lazarus7.cmd` → **Deploy an OS** → **Android-x86 9.0 (32-bit)**. It downloads `android-x86-9.0-r2.iso` from
+1. `Lazarus7.cmd` → **Deploy an OS** → **Android-x86 9.0 (32-bit)**. It downloads the Android-x86 9.0 ISO from
    SourceForge and checks it against **two independent checksums**: SHA-1 from android-x86.org's release note and MD5
    from SourceForge. It deletes the file if either fails, then writes the stick.
 2. Tablet: F10 → Secure Boot off, then F9 → the stick → **"Live CD - Run Android without installation"**. Live mode
@@ -335,7 +335,7 @@ Leave APX by holding Power 10+ s. A factory reset may trigger the Google account
 ---
 
 ## Sources
-- Android-x86 9.0-r2 release note (SHA-1 checksums): <https://www.android-x86.org/releases/releasenote-9-0-r2.html>
+- Android-x86 9.0 release note (SHA-1 checksums): <https://www.android-x86.org/releases/releasenote-9-0-r2.html>
 - Android-x86 release files (SourceForge): <https://sourceforge.net/projects/android-x86/files/Release%209.0/>
 - Debian package archive (kodi, i965-va-driver, lightdm for bookworm i386): <https://packages.debian.org/bookworm/kodi>
 - LibreELEC forum, 32-bit UEFI support: <https://forum.libreelec.tv/thread/6602-32bit-efi-uefi-support-for-le/>
