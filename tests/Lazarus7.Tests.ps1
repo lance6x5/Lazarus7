@@ -363,9 +363,9 @@ Describe 'Website' {
             $html -match "localStorage\.getItem\('lazarus7\.design'\)" | Should Be $true
             $html -match "localStorage\.setItem\('lazarus7\.design', d\)" | Should Be $true
         }
-        # Only an explicit "new" leaves Classic, so first-time visitors stay on Classic.
-        $classic -match "getItem\('lazarus7\.design'\) === 'new'" | Should Be $true
-        $new -match "getItem\('lazarus7\.design'\) !== 'new'" | Should Be $true
+        # Only an explicit "classic" keeps a visitor on Classic, so first-time visitors get the New design.
+        $classic -match "getItem\('lazarus7\.design'\) !== 'classic'" | Should Be $true
+        $new -match "getItem\('lazarus7\.design'\) === 'classic'" | Should Be $true
     }
     It 'reads the shared data files from docs/ in both designs' {
         foreach ($f in 'triage.json', 'keycombos.json', 'run.ps1', 'logo.svg') { Test-Path (Join-Path $root "docs\$f") | Should Be $true }

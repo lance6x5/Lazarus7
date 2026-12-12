@@ -13,11 +13,11 @@
 <script>
 // Design switch: this page is the New design; the Classic design is the site root (../).
 // The choice is kept on this device under localStorage "lazarus7.design" ("classic" or "new").
-// No choice yet means Classic, so first-time visitors land on the Classic design.
+// No choice yet means New, so first-time visitors stay here.
 (function () {
   function go() {
     try {
-      if (localStorage.getItem('lazarus7.design') !== 'new') {
+      if (localStorage.getItem('lazarus7.design') === 'classic') {
         document.documentElement.style.visibility = 'hidden';
         location.replace('../' + location.hash);
       }
@@ -478,7 +478,7 @@
     <span class="brand-name">LAZARUS7</span>
     <span class="brand-doc">Service manual &middot; HP Stream 7</span>
   </a>
-  <a class="ver" id="navVer" href="#changelog" title="Latest release - see the changelog">v1.9.0</a>
+  <a class="ver" id="navVer" href="#changelog" title="Latest release - see the changelog">v1.9.1</a>
   <div class="design" role="group" aria-labelledby="designL">
     <span class="design-l" id="designL">Design:</span>
     <span class="design-seg">
@@ -539,9 +539,9 @@
       </div>
     </div>
     <!-- Static values are the fallback; the script below refreshes them from the GitHub API. -->
-    <table class="titleblock" id="relinfo" data-version="1.9.0">
+    <table class="titleblock" id="relinfo" data-version="1.9.1">
       <caption class="sr">Release information</caption>
-      <tr><th scope="row">Latest release</th><td><a id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">v1.9.0</a></td></tr>
+      <tr><th scope="row">Latest release</th><td><a id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">v1.9.1</a></td></tr>
       <tr><th scope="row">Released</th><td id="chipRel">2026-12-11</td></tr>
       <tr><th scope="row">Site updated</th><td><a id="chipSite" href="https://github.com/lance6x5/Lazarus7/commits/main/docs">-</a></td></tr>
       <tr><th scope="row">Applies to</th><td>HP Stream 7, models 5701 and 5709. Android HP Slate 7 as a bonus.</td></tr>

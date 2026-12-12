@@ -10,11 +10,11 @@
 <script>
 // Design switch: this page is the Classic design; the New design lives in new/.
 // The choice is kept on this device under localStorage "lazarus7.design" ("classic" or "new").
-// No choice yet means Classic.
+// No choice yet means New, so first-time visitors are sent to the New design.
 (function () {
   function go() {
     try {
-      if (localStorage.getItem('lazarus7.design') === 'new') {
+      if (localStorage.getItem('lazarus7.design') !== 'classic') {
         document.documentElement.style.visibility = 'hidden';
         location.replace('new/' + location.hash);
       }
@@ -157,7 +157,7 @@
 
 <nav><div class="wrap">
   <span class="brand">LAZARUS7</span>
-  <a class="ver" id="navVer" href="#changelog">v1.9.0</a>
+  <a class="ver" id="navVer" href="#changelog">v1.9.1</a>
   <a href="#launch">Launch</a>
   <a href="#diagnose">Diagnose</a>
   <a href="#identify">Android scan</a>
@@ -185,8 +185,8 @@
     flashing a device can erase data, brick it or void its warranty. The authors are not liable for any damage or loss.
     <a href="https://github.com/lance6x5/Lazarus7/blob/main/DISCLAIMER.md">Full disclaimer</a>.</p>
   <!-- Static values are the fallback; the script below refreshes them from the GitHub API. -->
-  <div class="relinfo" id="relinfo" data-version="1.9.0">
-    <a class="chip" id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">Latest release <b>v1.9.0</b></a>
+  <div class="relinfo" id="relinfo" data-version="1.9.1">
+    <a class="chip" id="chipVer" href="https://github.com/lance6x5/Lazarus7/releases/latest">Latest release <b>v1.9.1</b></a>
     <span class="chip" id="chipRel">Released <b>2026-12-11</b></span>
     <a class="chip" id="chipSite" href="https://github.com/lance6x5/Lazarus7/commits/main/docs">Site updated <b>-</b></a>
   </div>

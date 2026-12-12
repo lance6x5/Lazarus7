@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 The release workflow publishes the matching section below as each GitHub release's notes, and the
 [website](https://lance6x5.github.io/Lazarus7/#changelog) shows it too.
 
+## [1.9.1] - 2026-12-12
+
+### Changed
+- The website opens in the new service-manual design for first-time visitors. If you picked Classic, it stays your choice, and the Design switch is still at the top.
+
 ## [1.9.0] - 2026-12-11
 
 ### Added
@@ -175,6 +180,7 @@ The release workflow publishes the matching section below as each GitHub release
 - Android tools: adb/fastboot (Google signature verified), sideload, flash, and the Rockchip flasher flow.
 - Dry-run mode, typed confirmations before destructive steps, Pester tests, field guide.
 
+[1.9.1]: https://github.com/lance6x5/Lazarus7/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/lance6x5/Lazarus7/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/lance6x5/Lazarus7/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/lance6x5/Lazarus7/compare/v1.7.1...v1.8.0
